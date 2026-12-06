@@ -59,7 +59,7 @@
 
         /* Vertical KTV Graphic EQ Fader */
         .eq-slider-wrap {
-            height: 145px;
+            height: 140px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -67,7 +67,7 @@
         input[type=range].v-eq {
             -webkit-appearance: none;
             appearance: none;
-            width: 135px;
+            width: 130px;
             height: 6px;
             background: #252938;
             border-radius: 999px;
@@ -117,6 +117,7 @@
         }
         .mixer-knob.pink::after { background: #fe2c55; }
         .mixer-knob.amber::after { background: #fbbf24; }
+        .mixer-knob.emerald::after { background: #34d399; }
     </style>
 </head>
 <body class="bg-ktv-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-ktv-pink selection:text-white">
@@ -132,7 +133,7 @@
                     <h1 class="font-bold text-base sm:text-lg tracking-tight flex items-center gap-2">
                         KTV & DJ <span class="text-transparent bg-clip-text bg-gradient-to-r from-ktv-cyan to-ktv-pink">Music Processor</span>
                     </h1>
-                    <p class="text-[11px] text-gray-400">10-Band Graphic EQ • 31-Band RTA • YouTube & MP3 Player</p>
+                    <p class="text-[11px] text-gray-400">15-Band Pro KTV EQ • 31-Band RTA • YouTube & MP3 Player</p>
                 </div>
             </div>
 
@@ -142,7 +143,7 @@
                     <span id="statusText">DSP Standby</span>
                 </div>
 
-                <button id="captureTabAudioBtn" type="button" title="Tangkap suara dari video YouTube di tab ini agar masuk ke 10-Band EQ & RTA" class="px-3 py-2 rounded-xl font-semibold text-xs bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-200 shadow-lg active:scale-95 transition flex items-center gap-1.5">
+                <button id="captureTabAudioBtn" type="button" title="Tangkap audio YouTube / perangkat (Support Desktop & Semua Jenis HP)" class="px-3 py-2 rounded-xl font-semibold text-xs bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-200 shadow-lg active:scale-95 transition flex items-center gap-1.5">
                     <span>🔊 Tangkap Audio YT</span>
                 </button>
 
@@ -188,7 +189,7 @@
                         <button type="button" data-yt-vid="9bZkp7q19f0" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-gray-200 transition">🎤 Party Dance</button>
                         <button type="button" data-yt-vid="5qap5aO4i9A" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-cyan-300 transition">🔊 Bass / Beat Check</button>
                         <button type="button" id="ytSwitchMirrorBtn" class="px-2.5 py-1 rounded-lg bg-red-600/25 hover:bg-red-600/40 border border-red-500/40 text-[11px] text-red-200 font-semibold transition">▶️ YouTube Langsung</button>
-                        <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] text-emerald-300 font-semibold transition" title="Pilih 1 atau banyak lagu MP3/WAV dari HP agar diproses langsung oleh 10-Band EQ & RTA">
+                        <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] text-emerald-300 font-semibold transition" title="Pilih 1 atau banyak lagu MP3/WAV dari HP agar diproses langsung oleh 15-Band EQ & RTA">
                             📁 Lagu HP (Full EQ & RTA)
                             <input id="localMusicInput" type="file" accept="audio/*" multiple class="hidden">
                         </label>
@@ -224,7 +225,7 @@
                     <div class="bg-gray-900/90 border border-cyan-500/30 rounded-xl p-2.5 text-[11px] text-gray-300 space-y-2">
                         <div class="flex items-start gap-2">
                             <span class="text-ktv-cyan font-bold">ℹ️</span>
-                            <p class="leading-relaxed">Karena keamanan browser memblokir penyadapan suara langsung dari iframe YouTube, klik <b class="text-amber-300">🔊 Tangkap Audio YT</b> di atas (pilih tab ini + centang <i>Share tab audio</i>), atau gunakan <b class="text-emerald-300">📁 Lagu HP</b> / <b class="text-ktv-cyan">🔌 Line-In / Mic RTA</b> agar 10-Band EQ & 31-Band RTA bergerak penuh.</p>
+                            <p class="leading-relaxed">Support semua HP & PC: Ketuk <b class="text-amber-300">🔊 Tangkap Audio YT</b> untuk menyinkronkan suara YouTube ke <b>31-Band RTA</b>, atau muat <b class="text-emerald-300">📁 Lagu HP</b> / <b class="text-ktv-cyan">🔌 Line-In / Mic RTA</b> untuk pemrosesan 15-Band EQ penuh.</p>
                         </div>
                         <div class="flex flex-wrap items-center justify-end gap-1.5 pt-0.5">
                             <a id="ytExternalSearchLink" href="https://m.youtube.com/results?search_query=karaoke+dangdut+no+vocal" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-200 font-semibold transition whitespace-nowrap">🔍 Cari di YouTube ↗</a>
@@ -234,7 +235,7 @@
                         </div>
                     </div>
 
-                    <!-- Pemutar Audio Lokal + Playlist (Terhubung Penuh ke 10-Band EQ & RTA) -->
+                    <!-- Pemutar Audio Lokal + Playlist (Terhubung Penuh ke 15-Band EQ & RTA) -->
                     <div id="localAudioBox" class="hidden bg-ktv-panel border border-emerald-500/40 rounded-xl p-3 space-y-2">
                         <div class="flex items-center justify-between text-xs gap-2">
                             <span id="localTrackName" class="font-semibold text-emerald-300 truncate">Memutar Lagu HP...</span>
@@ -291,16 +292,16 @@
                 </div>
             </div>
 
-            <!-- KOLOM KANAN (7 KOLOM): REAL-TIME ANALYZER (RTA) & 10-BAND KTV EQUALIZER -->
+            <!-- KOLOM KANAN (7 KOLOM): REAL-TIME ANALYZER (RTA) & 15-BAND KTV EQUALIZER -->
             <div class="lg:col-span-7 space-y-4">
 
-                <!-- 1. REAL-TIME ANALYZER (RTA 31-BAND) -->
+                <!-- 1. REAL-TIME ANALYZER (RTA 31-BAND + KURVA EQ) -->
                 <div class="bg-ktv-card border border-ktv-border rounded-2xl p-4 glow-cyan space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 class="font-bold text-sm text-white flex items-center gap-2">
                                 <span>📊 Real-Time Spectrum Analyzer (RTA)</span>
-                                <span class="px-2 py-0.5 rounded bg-ktv-cyan/15 border border-ktv-cyan/30 text-[10px] font-mono text-ktv-cyan">31-BAND PEAK HOLD</span>
+                                <span class="px-2 py-0.5 rounded bg-ktv-cyan/15 border border-ktv-cyan/30 text-[10px] font-mono text-ktv-cyan">31-BAND + EQ CURVE</span>
                             </h2>
                         </div>
                         <div class="flex items-center gap-2">
@@ -315,19 +316,20 @@
                         <div class="absolute top-2 left-3 text-[10px] font-mono text-gray-500 pointer-events-none">+12 dB</div>
                         <div class="absolute top-1/2 -translate-y-1/2 left-3 text-[10px] font-mono text-gray-600 pointer-events-none">0 dB</div>
                         <div class="absolute bottom-2 left-3 text-[10px] font-mono text-gray-500 pointer-events-none">-48 dB</div>
+                        <div class="absolute top-2 right-3 text-[10px] font-mono text-amber-400 pointer-events-none">--- Kurva EQ</div>
                     </div>
 
                     <!-- Skala Frekuensi Bawah RTA -->
                     <div class="grid grid-cols-10 text-center text-[10px] font-mono text-gray-400 px-1">
-                        <span>31Hz</span>
-                        <span>62Hz</span>
-                        <span>125Hz</span>
+                        <span>25Hz</span>
+                        <span>63Hz</span>
+                        <span>160Hz</span>
                         <span>250Hz</span>
-                        <span>500Hz</span>
+                        <span>630Hz</span>
                         <span>1kHz</span>
-                        <span>2kHz</span>
+                        <span>2.5kHz</span>
                         <span>4kHz</span>
-                        <span>8kHz</span>
+                        <span>10kHz</span>
                         <span>16kHz</span>
                     </div>
 
@@ -357,25 +359,39 @@
                     </div>
                 </div>
 
-                <!-- 2. FULL 10-BAND KTV GRAPHIC EQUALIZER -->
+                <!-- 2. FULL 15-BAND PRO KTV GRAPHIC & PARAMETRIC EQUALIZER -->
                 <div class="bg-ktv-card border border-ktv-border rounded-2xl p-4 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="font-bold text-sm text-white">🎛️ Full 10-Band KTV Graphic Equalizer</h2>
-                            <p class="text-[11px] text-gray-400">Pengaturan frekuensi musik presisi (-12 dB s/d +12 dB)</p>
+                            <h2 class="font-bold text-sm text-white flex items-center gap-2">
+                                <span>🎛️ Full 15-Band Pro KTV Equalizer</span>
+                                <span class="px-2 py-0.5 rounded bg-ktv-pink/15 border border-ktv-pink/40 text-[10px] font-mono text-ktv-pink">ISO 2/3-OCTAVE</span>
+                            </h2>
+                            <p class="text-[11px] text-gray-400">25Hz – 16kHz (-12 dB s/d +12 dB) + Crossover & Q-Factor</p>
                         </div>
 
                         <!-- Dropdown Preset Musik & Save Custom -->
                         <div class="flex flex-wrap items-center gap-2">
                             <select id="musicPresetSelect" aria-label="Preset Equalizer Musik" class="bg-black/80 border border-gray-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-ktv-cyan">
-                                <option value="dj_horeg">🔊 DJ Horeg / Bass Glerr</option>
-                                <option value="ktv_pro">🎤 KTV Karaoke Studio</option>
-                                <option value="ktv_dangdut">💃 KTV Dangdut Koplo</option>
-                                <option value="dj_jedag">🎧 Jedag Jedug / Funkot</option>
-                                <option value="live_concert">🏟️ Live Concert Hall</option>
-                                <option value="acoustic">🎸 Akustik / Santai</option>
-                                <option value="flat">➖ Flat 0dB (Original)</option>
+                                <option value="dj_horeg">DJ Horeg / Bass Glerr</option>
+                                <option value="ktv_pro">KTV Karaoke Studio</option>
+                                <option value="ktv_vip_bmb">KTV VIP Room (BMB Style)</option>
+                                <option value="ktv_dangdut">KTV Dangdut Koplo</option>
+                                <option value="pop_sunda">Pop Sunda & Campursari</option>
+                                <option value="karaoke_ballad">Karaoke Ballad / Slow Rock</option>
+                                <option value="dj_jedag">Jedag Jedug / Funkot</option>
+                                <option value="dj_club">DJ Remix Club / Breakbeat</option>
+                                <option value="sub_extreme">Sub-Bass Extreme Booster</option>
+                                <option value="live_concert">Live Concert Hall</option>
+                                <option value="rock_live">Rock / Full Band Live</option>
+                                <option value="acoustic">Akustik / Santai</option>
+                                <option value="jazz_lounge">Jazz / Cafe Lounge</option>
+                                <option value="vocal_clarity">Vocal Clarity / MC & Podcast</option>
+                                <option value="flat">Flat 0dB (Original)</option>
                             </select>
+                            <button id="eqBypassBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-xs text-emerald-300 font-semibold transition">
+                                🔀 EQ: ON
+                            </button>
                             <button id="saveCustomPresetBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-ktv-cyan/15 hover:bg-ktv-cyan/25 border border-ktv-cyan/40 text-xs text-ktv-cyan font-semibold transition">
                                 💾 Simpan
                             </button>
@@ -385,19 +401,44 @@
                         </div>
                     </div>
 
-                    <!-- 10 Vertical Fader Sliders -->
-                    <div id="eqBandsContainer" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 pt-1"></div>
+                    <!-- Kontrol Crossover HPF, LPF & Q-Factor khas Prosesor KTV Asli -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-black/50 border border-gray-800 rounded-xl p-2.5 text-xs">
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-gray-400">Low-Cut (HPF)</span>
+                                <span id="hpfFreqVal" class="font-mono text-ktv-pink font-bold">30 Hz</span>
+                            </div>
+                            <input type="range" id="hpfFreqSlider" min="20" max="120" step="5" value="30" class="w-full h-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-gray-400">High-Cut (LPF)</span>
+                                <span id="lpfFreqVal" class="font-mono text-ktv-cyan font-bold">18.0 kHz</span>
+                            </div>
+                            <input type="range" id="lpfFreqSlider" min="8000" max="20000" step="500" value="18000" class="w-full h-slider">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-gray-400">EQ Q-Factor (Lebar Pita)</span>
+                                <span id="eqQVal" class="font-mono text-amber-300 font-bold">1.8 (KTV)</span>
+                            </div>
+                            <input type="range" id="eqQSlider" min="0.7" max="4.0" step="0.1" value="1.8" class="w-full h-slider">
+                        </div>
+                    </div>
+
+                    <!-- 15 Vertical Fader Sliders -->
+                    <div id="eqBandsContainer" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-15 gap-1 pt-1"></div>
 
                     <!-- Status DSP, Subsonic HPF & Limiter -->
                     <div class="pt-2 border-t border-gray-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div class="flex items-center gap-2 text-gray-400">
                             <span class="w-2 h-2 rounded-full bg-ktv-cyan"></span>
-                            <span>Sumber DSP: <strong id="activeSourceLabel" class="text-white">Siap (Muat MP3 HP atau Aktifkan Line-In)</strong></span>
+                            <span>Sumber DSP: <strong id="activeSourceLabel" class="text-white">Siap (Muat MP3 HP atau Tangkap Audio YT)</strong></span>
                         </div>
                         <div class="flex flex-wrap items-center gap-4">
-                            <label class="flex items-center gap-1.5 cursor-pointer text-gray-300" title="Potong frekuensi gemuruh di bawah 30Hz agar speaker tidak sember">
+                            <label class="flex items-center gap-1.5 cursor-pointer text-gray-300" title="Potong frekuensi gemuruh bawah agar speaker tidak sember">
                                 <input type="checkbox" id="hpfToggle" checked class="accent-ktv-pink">
-                                <span>30Hz Subsonic HPF</span>
+                                <span>Subsonic HPF</span>
                             </label>
                             <label class="flex items-center gap-1.5 cursor-pointer text-gray-300">
                                 <input type="checkbox" id="limiterToggle" checked class="accent-ktv-cyan">
@@ -466,7 +507,7 @@
 
     <!-- Footer -->
     <footer class="border-t border-ktv-border bg-ktv-card/60 py-3 px-4 text-center text-[11px] text-gray-500">
-        KTV & DJ Music Audio Studio • 10-Band Graphic Equalizer + 31-Band Real-Time Analyzer (RTA)
+        KTV & DJ Music Audio Studio • 15-Band Pro KTV Equalizer + 31-Band Real-Time Analyzer (RTA)
     </footer>
 
     <script>
@@ -488,22 +529,28 @@
                 }, 3200);
             }
 
+            // 15-Band ISO 2/3-Octave KTV Standard (25Hz - 16kHz)
             const EQ_BANDS = [
-                { freq: 31, label: '31Hz', isBass: true },
-                { freq: 62, label: '62Hz', isBass: true },
-                { freq: 125, label: '125Hz', isBass: true },
+                { freq: 25, label: '25Hz', isBass: true },
+                { freq: 40, label: '40Hz', isBass: true },
+                { freq: 63, label: '63Hz', isBass: true },
+                { freq: 100, label: '100Hz', isBass: true },
+                { freq: 160, label: '160Hz', isBass: false },
                 { freq: 250, label: '250Hz', isBass: false },
-                { freq: 500, label: '500Hz', isBass: false },
+                { freq: 400, label: '400Hz', isBass: false },
+                { freq: 630, label: '630Hz', isBass: false },
                 { freq: 1000, label: '1kHz', isBass: false },
-                { freq: 2000, label: '2kHz', isBass: false },
+                { freq: 1600, label: '1.6k', isBass: false },
+                { freq: 2500, label: '2.5k', isBass: false },
                 { freq: 4000, label: '4kHz', isBass: false },
-                { freq: 8000, label: '8kHz', isBass: false },
+                { freq: 6300, label: '6.3k', isBass: false },
+                { freq: 10000, label: '10kHz', isBass: false },
                 { freq: 16000, label: '16kHz', isBass: false }
             ];
 
             const MUSIC_PRESETS = {
                 dj_horeg: {
-                    bands: [12, 10, 6, 1, -2, -1, 2, 5, 7, 8],
+                    bands: [12, 11, 9, 6, 3, 1, -1, -2, -1, 1, 2, 4, 6, 7, 8],
                     subBass: 12,
                     widener: 0.45,
                     mixer: {
@@ -545,7 +592,7 @@
                     }
                 },
                 ktv_pro: {
-                    bands: [5, 4, 2, 0, -1, 1, 3, 4, 5, 5],
+                    bands: [5, 5, 4, 2, 1, 0, -1, -2, -1, 1, 3, 4, 5, 5, 5],
                     subBass: 5,
                     widener: 0.40,
                     mixer: {
@@ -586,8 +633,50 @@
                         ]
                     }
                 },
+                ktv_vip_bmb: {
+                    bands: [7, 6, 5, 3, 1, 0, -2, -2, 0, 2, 4, 5, 6, 6, 5],
+                    subBass: 7,
+                    widener: 0.45,
+                    mixer: {
+                        note: 'Karakter ruangan karaoke VIP BMB: bass empuk, vokal manis, dan pantulan reverb luas tanpa feedback.',
+                        musicFader: '-2 dB',
+                        vocalFader: '+2 dB',
+                        masterFader: 'Main L/R: 0 dB',
+                        dspProgram: 'PROG: 05 (VIP Vocal Hall)',
+                        music: [
+                            { label: 'GAIN', clock: 'Jam 11', deg: -30, tone: 'amber' },
+                            { label: 'HIGH', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
+                            { label: 'MID', clock: 'Jam 10:30', deg: -45, tone: 'cyan' },
+                            { label: 'LOW', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
+                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
+                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
+                        ],
+                        vocal: [
+                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'COMP', clock: 'Jam 12:30', deg: 15, tone: 'emerald' },
+                            { label: 'HIGH', clock: 'Jam 2', deg: 60, tone: 'pink' },
+                            { label: 'MID', clock: 'Jam 1', deg: 30, tone: 'pink' },
+                            { label: 'LOW', clock: 'Jam 10:30', deg: -45, tone: 'cyan' },
+                            { label: 'FX/AUX', clock: 'Jam 1:30', deg: 45, tone: 'amber' }
+                        ],
+                        master: [
+                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'AUX SEND', clock: 'Jam 1:30', deg: 45, tone: 'amber' },
+                            { label: 'PHONES', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
+                            { label: 'REC/LIVE', clock: 'Jam 12:30', deg: 15, tone: 'cyan' }
+                        ],
+                        dsp: [
+                            { label: 'FX LEVEL', clock: 'Jam 1:30', deg: 45, tone: 'amber' },
+                            { label: 'PARAM 1', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
+                            { label: 'REPEAT', clock: 'Jam 12', deg: 0, tone: 'cyan' },
+                            { label: 'FX RETURN', clock: 'Jam 1', deg: 30, tone: 'pink' },
+                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
+                        ]
+                    }
+                },
                 ktv_dangdut: {
-                    bands: [9, 8, 5, 2, 1, 3, 4, 5, 6, 5],
+                    bands: [9, 8, 7, 5, 3, 2, 1, 1, 3, 4, 4, 5, 6, 6, 5],
                     subBass: 9,
                     widener: 0.35,
                     mixer: {
@@ -628,8 +717,92 @@
                         ]
                     }
                 },
+                pop_sunda: {
+                    bands: [6, 5, 4, 3, 2, 1, 0, 1, 2, 3, 4, 5, 5, 4, 4],
+                    subBass: 6,
+                    widener: 0.35,
+                    mixer: {
+                        note: 'Menjaga kelembutan suling, kecapi, dan kendang Sunda/Campursari agar seimbang dengan vokal.',
+                        musicFader: '-2 dB',
+                        vocalFader: '+2 dB',
+                        masterFader: 'Main L/R: 0 dB',
+                        dspProgram: 'PROG: 16 (Warm Plate+Echo)',
+                        music: [
+                            { label: 'GAIN', clock: 'Jam 11:30', deg: -15, tone: 'amber' },
+                            { label: 'HIGH', clock: 'Jam 1', deg: 30, tone: 'cyan' },
+                            { label: 'MID', clock: 'Jam 11:30', deg: -15, tone: 'cyan' },
+                            { label: 'LOW', clock: 'Jam 1', deg: 30, tone: 'pink' },
+                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
+                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
+                        ],
+                        vocal: [
+                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'COMP', clock: 'Jam 12', deg: 0, tone: 'emerald' },
+                            { label: 'HIGH', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
+                            { label: 'MID', clock: 'Jam 1', deg: 30, tone: 'pink' },
+                            { label: 'LOW', clock: 'Jam 11', deg: -30, tone: 'cyan' },
+                            { label: 'FX/AUX', clock: 'Jam 1:30', deg: 45, tone: 'amber' }
+                        ],
+                        master: [
+                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'AUX SEND', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'PHONES', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
+                            { label: 'REC/LIVE', clock: 'Jam 12', deg: 0, tone: 'cyan' }
+                        ],
+                        dsp: [
+                            { label: 'FX LEVEL', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'PARAM 1', clock: 'Jam 1', deg: 30, tone: 'cyan' },
+                            { label: 'REPEAT', clock: 'Jam 11:30', deg: -15, tone: 'cyan' },
+                            { label: 'FX RETURN', clock: 'Jam 1', deg: 30, tone: 'pink' },
+                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
+                        ]
+                    }
+                },
+                karaoke_ballad: {
+                    bands: [4, 4, 3, 2, 1, 0, -1, 0, 1, 2, 3, 4, 4, 5, 4],
+                    subBass: 4,
+                    widener: 0.45,
+                    mixer: {
+                        note: 'Cocok untuk lagu pop melankolis & slow rock; reverb panjang membuat nada tinggi terdengar halus.',
+                        musicFader: '-3 dB',
+                        vocalFader: '+2.5 dB',
+                        masterFader: 'Main L/R: 0 dB',
+                        dspProgram: 'PROG: 07 (Large Plate)',
+                        music: [
+                            { label: 'GAIN', clock: 'Jam 11', deg: -30, tone: 'amber' },
+                            { label: 'HIGH', clock: 'Jam 1', deg: 30, tone: 'cyan' },
+                            { label: 'MID', clock: 'Jam 10:30', deg: -45, tone: 'cyan' },
+                            { label: 'LOW', clock: 'Jam 12:30', deg: 15, tone: 'pink' },
+                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
+                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
+                        ],
+                        vocal: [
+                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'COMP', clock: 'Jam 1', deg: 30, tone: 'emerald' },
+                            { label: 'HIGH', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
+                            { label: 'MID', clock: 'Jam 1', deg: 30, tone: 'pink' },
+                            { label: 'LOW', clock: 'Jam 11', deg: -30, tone: 'cyan' },
+                            { label: 'FX/AUX', clock: 'Jam 2', deg: 60, tone: 'amber' }
+                        ],
+                        master: [
+                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'AUX SEND', clock: 'Jam 1:30', deg: 45, tone: 'amber' },
+                            { label: 'PHONES', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
+                            { label: 'REC/LIVE', clock: 'Jam 12:30', deg: 15, tone: 'cyan' }
+                        ],
+                        dsp: [
+                            { label: 'FX LEVEL', clock: 'Jam 1:30', deg: 45, tone: 'amber' },
+                            { label: 'PARAM 1', clock: 'Jam 2', deg: 60, tone: 'cyan' },
+                            { label: 'REPEAT', clock: 'Jam 12', deg: 0, tone: 'cyan' },
+                            { label: 'FX RETURN', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
+                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
+                        ]
+                    }
+                },
                 dj_jedag: {
-                    bands: [10, 9, 4, -2, 0, 2, 4, 6, 7, 7],
+                    bands: [10, 9, 8, 5, 2, -2, -1, 0, 2, 3, 4, 6, 7, 7, 7],
                     subBass: 10,
                     widener: 0.50,
                     mixer: {
@@ -670,8 +843,92 @@
                         ]
                     }
                 },
+                dj_club: {
+                    bands: [9, 8, 7, 5, 2, 0, -2, -1, 1, 2, 4, 5, 6, 7, 8],
+                    subBass: 9,
+                    widener: 0.55,
+                    mixer: {
+                        note: 'Kurva V-Shape klub malam: dentuman kick bulat dan hi-hat berkilau tanpa menusuk telinga.',
+                        musicFader: '0 dB',
+                        vocalFader: '+2 dB',
+                        masterFader: 'Main L/R: 0 dB',
+                        dspProgram: 'PROG: 14 (Stereo Delay)',
+                        music: [
+                            { label: 'GAIN', clock: 'Jam 11', deg: -30, tone: 'amber' },
+                            { label: 'HIGH', clock: 'Jam 2', deg: 60, tone: 'cyan' },
+                            { label: 'MID', clock: 'Jam 10:30', deg: -45, tone: 'cyan' },
+                            { label: 'LOW', clock: 'Jam 2', deg: 60, tone: 'pink' },
+                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
+                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
+                        ],
+                        vocal: [
+                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'COMP', clock: 'Jam 1', deg: 30, tone: 'emerald' },
+                            { label: 'HIGH', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
+                            { label: 'MID', clock: 'Jam 1', deg: 30, tone: 'pink' },
+                            { label: 'LOW', clock: 'Jam 10', deg: -60, tone: 'cyan' },
+                            { label: 'FX/AUX', clock: 'Jam 11:30', deg: -15, tone: 'amber' }
+                        ],
+                        master: [
+                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'AUX SEND', clock: 'Jam 12', deg: 0, tone: 'amber' },
+                            { label: 'PHONES', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
+                            { label: 'REC/LIVE', clock: 'Jam 12', deg: 0, tone: 'cyan' }
+                        ],
+                        dsp: [
+                            { label: 'FX LEVEL', clock: 'Jam 11:30', deg: -15, tone: 'amber' },
+                            { label: 'PARAM 1', clock: 'Jam 11:30', deg: -15, tone: 'cyan' },
+                            { label: 'REPEAT', clock: 'Jam 11', deg: -30, tone: 'cyan' },
+                            { label: 'FX RETURN', clock: 'Jam 11:30', deg: -15, tone: 'pink' },
+                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
+                        ]
+                    }
+                },
+                sub_extreme: {
+                    bands: [12, 12, 10, 7, 3, 0, -2, -2, 0, 1, 2, 3, 5, 6, 6],
+                    subBass: 15,
+                    widener: 0.40,
+                    mixer: {
+                        note: 'Dorongan sub-bass maksimal di bawah 100Hz. Pastikan Anti-Clip Limiter tetap menyala.',
+                        musicFader: '-2 dB',
+                        vocalFader: '+3 dB',
+                        masterFader: 'Main L/R: 0 dB',
+                        dspProgram: 'PROG: 12 (Short Echo)',
+                        music: [
+                            { label: 'GAIN', clock: 'Jam 10:30', deg: -45, tone: 'amber' },
+                            { label: 'HIGH', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
+                            { label: 'MID', clock: 'Jam 11', deg: -30, tone: 'cyan' },
+                            { label: 'LOW', clock: 'Jam 2:30', deg: 75, tone: 'pink' },
+                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
+                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
+                        ],
+                        vocal: [
+                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'COMP', clock: 'Jam 1', deg: 30, tone: 'emerald' },
+                            { label: 'HIGH', clock: 'Jam 2', deg: 60, tone: 'pink' },
+                            { label: 'MID', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
+                            { label: 'LOW', clock: 'Jam 9:30', deg: -75, tone: 'cyan' },
+                            { label: 'FX/AUX', clock: 'Jam 11', deg: -30, tone: 'amber' }
+                        ],
+                        master: [
+                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'AUX SEND', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'PHONES', clock: 'Jam 1', deg: 30, tone: 'cyan' },
+                            { label: 'REC/LIVE', clock: 'Jam 11:30', deg: -15, tone: 'cyan' }
+                        ],
+                        dsp: [
+                            { label: 'FX LEVEL', clock: 'Jam 11:30', deg: -15, tone: 'amber' },
+                            { label: 'PARAM 1', clock: 'Jam 10', deg: -60, tone: 'cyan' },
+                            { label: 'REPEAT', clock: 'Jam 10', deg: -60, tone: 'cyan' },
+                            { label: 'FX RETURN', clock: 'Jam 11', deg: -30, tone: 'pink' },
+                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
+                        ]
+                    }
+                },
                 live_concert: {
-                    bands: [6, 5, 3, 1, 0, 1, 3, 4, 6, 6],
+                    bands: [6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 6],
                     subBass: 6,
                     widener: 0.60,
                     mixer: {
@@ -712,8 +969,50 @@
                         ]
                     }
                 },
+                rock_live: {
+                    bands: [6, 5, 4, 3, 1, -1, -2, 0, 2, 3, 4, 5, 5, 6, 5],
+                    subBass: 6,
+                    widener: 0.45,
+                    mixer: {
+                        note: 'Distorsi gitar elektrik & snare drum terdengar bertenaga tanpa menutupi suara vokalis.',
+                        musicFader: '-2 dB',
+                        vocalFader: '+3 dB',
+                        masterFader: 'Main L/R: 0 dB',
+                        dspProgram: 'PROG: 08 (Stage Reverb)',
+                        music: [
+                            { label: 'GAIN', clock: 'Jam 11', deg: -30, tone: 'amber' },
+                            { label: 'HIGH', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
+                            { label: 'MID', clock: 'Jam 11:30', deg: -15, tone: 'cyan' },
+                            { label: 'LOW', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
+                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
+                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
+                        ],
+                        vocal: [
+                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'COMP', clock: 'Jam 1', deg: 30, tone: 'emerald' },
+                            { label: 'HIGH', clock: 'Jam 2', deg: 60, tone: 'pink' },
+                            { label: 'MID', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
+                            { label: 'LOW', clock: 'Jam 10', deg: -60, tone: 'cyan' },
+                            { label: 'FX/AUX', clock: 'Jam 1', deg: 30, tone: 'amber' }
+                        ],
+                        master: [
+                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'AUX SEND', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'PHONES', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
+                            { label: 'REC/LIVE', clock: 'Jam 12', deg: 0, tone: 'cyan' }
+                        ],
+                        dsp: [
+                            { label: 'FX LEVEL', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'PARAM 1', clock: 'Jam 1', deg: 30, tone: 'cyan' },
+                            { label: 'REPEAT', clock: 'Jam 11', deg: -30, tone: 'cyan' },
+                            { label: 'FX RETURN', clock: 'Jam 1', deg: 30, tone: 'pink' },
+                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
+                        ]
+                    }
+                },
                 acoustic: {
-                    bands: [3, 2, 1, 1, 0, 1, 2, 3, 4, 3],
+                    bands: [3, 3, 2, 1, 1, 1, 0, 0, 1, 2, 2, 3, 4, 3, 3],
                     subBass: 2,
                     widener: 0.25,
                     mixer: {
@@ -754,8 +1053,92 @@
                         ]
                     }
                 },
+                jazz_lounge: {
+                    bands: [4, 4, 3, 2, 1, 0, -1, 0, 1, 2, 2, 3, 4, 4, 3],
+                    subBass: 3,
+                    widener: 0.35,
+                    mixer: {
+                        note: 'Kontrabas hangat dan simbal lembut untuk suasana kafe atau lounge santai.',
+                        musicFader: '-3 dB',
+                        vocalFader: '+1.5 dB',
+                        masterFader: 'Main L/R: 0 dB',
+                        dspProgram: 'PROG: 03 (Studio Plate)',
+                        music: [
+                            { label: 'GAIN', clock: 'Jam 12', deg: 0, tone: 'amber' },
+                            { label: 'HIGH', clock: 'Jam 1', deg: 30, tone: 'cyan' },
+                            { label: 'MID', clock: 'Jam 11:30', deg: -15, tone: 'cyan' },
+                            { label: 'LOW', clock: 'Jam 1', deg: 30, tone: 'pink' },
+                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
+                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
+                        ],
+                        vocal: [
+                            { label: 'GAIN', clock: 'Jam 12:30', deg: 15, tone: 'amber' },
+                            { label: 'COMP', clock: 'Jam 11', deg: -30, tone: 'emerald' },
+                            { label: 'HIGH', clock: 'Jam 1', deg: 30, tone: 'pink' },
+                            { label: 'MID', clock: 'Jam 12:30', deg: 15, tone: 'pink' },
+                            { label: 'LOW', clock: 'Jam 11', deg: -30, tone: 'cyan' },
+                            { label: 'FX/AUX', clock: 'Jam 12', deg: 0, tone: 'amber' }
+                        ],
+                        master: [
+                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'AUX SEND', clock: 'Jam 12', deg: 0, tone: 'amber' },
+                            { label: 'PHONES', clock: 'Jam 1', deg: 30, tone: 'cyan' },
+                            { label: 'REC/LIVE', clock: 'Jam 12', deg: 0, tone: 'cyan' }
+                        ],
+                        dsp: [
+                            { label: 'FX LEVEL', clock: 'Jam 11:30', deg: -15, tone: 'amber' },
+                            { label: 'PARAM 1', clock: 'Jam 11:30', deg: -15, tone: 'cyan' },
+                            { label: 'REPEAT', clock: 'Jam 10', deg: -60, tone: 'cyan' },
+                            { label: 'FX RETURN', clock: 'Jam 11:30', deg: -15, tone: 'pink' },
+                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
+                        ]
+                    }
+                },
+                vocal_clarity: {
+                    bands: [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1],
+                    subBass: 0,
+                    widener: 0.15,
+                    mixer: {
+                        note: 'Memotong frekuensi rendah berlebih agar suara pembicara / MC / podcast terdengar jernih dan tegas.',
+                        musicFader: '-8 dB (Backsound)',
+                        vocalFader: '+2 dB',
+                        masterFader: 'Main L/R: 0 dB',
+                        dspProgram: 'PROG: 01 (Tight Room)',
+                        music: [
+                            { label: 'GAIN', clock: 'Jam 10:30', deg: -45, tone: 'amber' },
+                            { label: 'HIGH', clock: 'Jam 12', deg: 0, tone: 'cyan' },
+                            { label: 'MID', clock: 'Jam 10', deg: -60, tone: 'cyan' },
+                            { label: 'LOW', clock: 'Jam 10', deg: -60, tone: 'pink' },
+                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
+                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
+                        ],
+                        vocal: [
+                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
+                            { label: 'COMP', clock: 'Jam 1:30', deg: 45, tone: 'emerald' },
+                            { label: 'HIGH', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
+                            { label: 'MID', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
+                            { label: 'LOW', clock: 'Jam 9:30', deg: -75, tone: 'cyan' },
+                            { label: 'FX/AUX', clock: 'Jam 9', deg: -90, tone: 'amber' }
+                        ],
+                        master: [
+                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
+                            { label: 'AUX SEND', clock: 'Jam 10', deg: -60, tone: 'amber' },
+                            { label: 'PHONES', clock: 'Jam 1', deg: 30, tone: 'cyan' },
+                            { label: 'REC/LIVE', clock: 'Jam 12:30', deg: 15, tone: 'cyan' }
+                        ],
+                        dsp: [
+                            { label: 'FX LEVEL', clock: 'Jam 9:30', deg: -75, tone: 'amber' },
+                            { label: 'PARAM 1', clock: 'Jam 10', deg: -60, tone: 'cyan' },
+                            { label: 'REPEAT', clock: 'Jam 9', deg: -90, tone: 'cyan' },
+                            { label: 'FX RETURN', clock: 'Jam 9:30', deg: -75, tone: 'pink' },
+                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
+                        ]
+                    }
+                },
                 flat: {
-                    bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                     subBass: 0,
                     widener: 0.0,
                     mixer: {
@@ -800,7 +1183,9 @@
 
             let audioCtx = null;
             let eqFilters = [];
+            let eqBypassed = false;
             let subsonicHpfFilter = null;
+            let highCutLpfFilter = null;
             let subBassFilter = null;
             let splitterNode = null;
             let mergerNode = null;
@@ -818,6 +1203,7 @@
             let isLineInActive = false;
             let tabCaptureStream = null;
             let tabCaptureSource = null;
+            let tabMonitorMuteGain = null;
             let isTabCaptureActive = false;
             let rtaMode = 'bars';
             let peakHoldArray = new Float32Array(32);
@@ -837,7 +1223,7 @@
             function updateMixerGuide(presetKey, displayName) {
                 const cfg = MUSIC_PRESETS[presetKey] || MUSIC_PRESETS.flat;
                 const mix = cfg.mixer || MUSIC_PRESETS.flat.mixer;
-                if ($('mixerPresetBadge')) $('mixerPresetBadge').textContent = displayName.replace(/^[^\w\s]+\s*/, '').toUpperCase();
+                if ($('mixerPresetBadge')) $('mixerPresetBadge').textContent = displayName.trim().toUpperCase();
                 if ($('mixerGuideNote')) $('mixerGuideNote').textContent = mix.note;
                 if ($('mixMusicFader')) $('mixMusicFader').textContent = 'Fader: ' + mix.musicFader;
                 if ($('mixVocalFader')) $('mixVocalFader').textContent = 'Fader: ' + mix.vocalFader;
@@ -856,13 +1242,13 @@
 
                 EQ_BANDS.forEach((band, idx) => {
                     const col = document.createElement('div');
-                    col.className = 'flex flex-col items-center justify-between bg-black/40 border border-gray-800/80 rounded-xl py-2 px-1';
+                    col.className = 'flex flex-col items-center justify-between bg-black/40 border border-gray-800/80 rounded-xl py-2 px-0.5';
                     col.innerHTML = `
-                        <span id="eqVal_${idx}" class="text-[10px] font-mono font-bold ${band.isBass ? 'text-ktv-pink' : 'text-ktv-cyan'}">0dB</span>
+                        <span id="eqVal_${idx}" class="text-[9px] font-mono font-bold ${band.isBass ? 'text-ktv-pink' : 'text-ktv-cyan'}">0dB</span>
                         <div class="eq-slider-wrap">
                             <input type="range" id="eqBand_${idx}" data-idx="${idx}" min="-12" max="12" step="0.5" value="0" class="v-eq ${band.isBass ? 'bass-band' : ''}">
                         </div>
-                        <span class="text-[10px] font-mono text-gray-400">${band.label}</span>
+                        <span class="text-[9px] font-mono text-gray-400">${band.label}</span>
                     `;
                     container.appendChild(col);
                 });
@@ -875,7 +1261,7 @@
                         const labelEl = $('eqVal_' + idx);
                         if (labelEl) labelEl.textContent = (val > 0 ? '+' : '') + val + 'dB';
                         if (eqFilters[idx]) {
-                            eqFilters[idx].gain.value = val;
+                            eqFilters[idx].gain.value = eqBypassed ? 0 : val;
                         }
                     });
                 });
@@ -896,21 +1282,29 @@
 
                 subsonicHpfFilter = audioCtx.createBiquadFilter();
                 subsonicHpfFilter.type = 'highpass';
-                subsonicHpfFilter.frequency.value = $('hpfToggle') && $('hpfToggle').checked ? 30 : 5;
+                const hpfHz = $('hpfFreqSlider') ? parseFloat($('hpfFreqSlider').value) : 30;
+                subsonicHpfFilter.frequency.value = ($('hpfToggle') && $('hpfToggle').checked) ? hpfHz : 5;
                 subsonicHpfFilter.Q.value = 0.707;
+
+                highCutLpfFilter = audioCtx.createBiquadFilter();
+                highCutLpfFilter.type = 'lowpass';
+                highCutLpfFilter.frequency.value = $('lpfFreqSlider') ? parseFloat($('lpfFreqSlider').value) : 18000;
+                highCutLpfFilter.Q.value = 0.707;
 
                 subBassFilter = audioCtx.createBiquadFilter();
                 subBassFilter.type = 'lowshelf';
                 subBassFilter.frequency.value = 65;
                 subBassFilter.gain.value = parseFloat($('subBassSlider').value) || 0;
 
+                const qFactor = $('eqQSlider') ? parseFloat($('eqQSlider').value) : 1.8;
                 eqFilters = EQ_BANDS.map((band, idx) => {
                     const filter = audioCtx.createBiquadFilter();
                     filter.type = idx === 0 ? 'lowshelf' : (idx === EQ_BANDS.length - 1 ? 'highshelf' : 'peaking');
                     filter.frequency.value = band.freq;
-                    filter.Q.value = 1.4;
+                    filter.Q.value = qFactor;
                     const slider = $('eqBand_' + idx);
-                    filter.gain.value = slider ? (parseFloat(slider.value) || 0) : 0;
+                    const gVal = slider ? (parseFloat(slider.value) || 0) : 0;
+                    filter.gain.value = eqBypassed ? 0 : gVal;
                     return filter;
                 });
 
@@ -941,7 +1335,8 @@
                 analyserL.fftSize = 512;
                 analyserR.fftSize = 512;
 
-                subsonicHpfFilter.connect(subBassFilter);
+                subsonicHpfFilter.connect(highCutLpfFilter);
+                highCutLpfFilter.connect(subBassFilter);
                 subBassFilter.connect(eqFilters[0]);
                 for (let i = 0; i < eqFilters.length - 1; i++) {
                     eqFilters[i].connect(eqFilters[i + 1]);
@@ -966,7 +1361,6 @@
                 masterGainNode.connect(audioCtx.destination);
 
                 updateStatusBadge(true);
-                startRtaLoop();
                 return audioCtx;
             }
 
@@ -1008,7 +1402,7 @@
                 const sel = $('musicPresetSelect');
                 const name = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : presetKey;
                 updateMixerGuide(presetKey, name);
-                showToast('Preset EQ & Setting Mixer: ' + name);
+                showToast('Preset EQ & Setting Mixer: ' + name.trim());
             }
 
             let currentYtVideoId = 'kJQP7kiw5Fk';
@@ -1271,6 +1665,25 @@
                 }
             }
 
+            function drawEqCurveOverlay(ctx, w, h) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                const totalBands = EQ_BANDS.length;
+                for (let i = 0; i < totalBands; i++) {
+                    const slider = $('eqBand_' + i);
+                    const val = slider ? (parseFloat(slider.value) || 0) : 0;
+                    const x = (i / (totalBands - 1)) * (w - 16) + 8;
+                    const y = (h / 2) - ((eqBypassed ? 0 : val) / 14) * (h * 0.42);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
             function startRtaLoop() {
                 const canvas = $('rtaCanvas');
                 if (!canvas) return;
@@ -1343,7 +1756,10 @@
                         ctx.stroke();
                     }
 
-                    if (!analyserNode) return;
+                    if (!analyserNode) {
+                        drawEqCurveOverlay(ctx, w, h);
+                        return;
+                    }
 
                     if (!freqData || freqData.length !== analyserNode.frequencyBinCount) {
                         freqData = new Uint8Array(analyserNode.frequencyBinCount);
@@ -1402,6 +1818,8 @@
                         ctx.fillStyle = '#ffffff';
                         ctx.fillRect(x, Math.max(2, peakY), barW, 2);
                     }
+
+                    drawEqCurveOverlay(ctx, w, h);
                 }
                 render();
             }
@@ -1418,44 +1836,82 @@
                         try { tabCaptureSource.disconnect(); } catch (e) {}
                         tabCaptureSource = null;
                     }
+                    if (tabMonitorMuteGain) {
+                        try { tabMonitorMuteGain.disconnect(); } catch (e) {}
+                        tabMonitorMuteGain = null;
+                    }
                     isTabCaptureActive = false;
                     if (btn) btn.innerHTML = '<span>🔊 Tangkap Audio YT</span>';
                     if (sourceLabel) sourceLabel.textContent = 'Siap (Muat MP3 HP atau Tangkap Audio YT)';
-                    showToast('Penangkapan audio tab YouTube dimatikan.');
+                    showToast('Penangkapan audio YouTube dimatikan.');
                     return;
                 }
 
                 const ctx = ensureAudioEngine();
                 if (!ctx) return;
 
-                try {
-                    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-                        showToast('Fitur Tangkap Audio Tab hanya didukung di Chrome/Edge Desktop. Di HP gunakan Lagu HP atau Line-In.');
+                const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                const canUseDisplayMedia = !isMobileDevice && navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function';
+
+                if (canUseDisplayMedia) {
+                    try {
+                        tabCaptureStream = await navigator.mediaDevices.getDisplayMedia({
+                            video: true,
+                            audio: {
+                                echoCancellation: false,
+                                noiseSuppression: false,
+                                autoGainControl: false
+                            }
+                        });
+                        tabCaptureStream.getVideoTracks().forEach(t => t.stop());
+                        const audioTracks = tabCaptureStream.getAudioTracks();
+                        if (!audioTracks.length) {
+                            showToast('Audio tab tidak tercentang! Ulangi dan aktifkan "Share tab audio".');
+                            return;
+                        }
+                        tabCaptureSource = ctx.createMediaStreamSource(new MediaStream(audioTracks));
+                        tabCaptureSource.connect(subsonicHpfFilter);
+                        isTabCaptureActive = true;
+                        if (btn) btn.innerHTML = '<span>⏹️ Stop Audio YT</span>';
+                        if (sourceLabel) sourceLabel.textContent = 'Audio YouTube Tab Aktif (EQ + RTA)';
+                        showToast('Audio YouTube berhasil masuk ke 15-Band EQ & 31-Band RTA!');
+                        return;
+                    } catch (err) {
+                        showToast('Penangkapan audio tab dibatalkan.');
                         return;
                     }
-                    tabCaptureStream = await navigator.mediaDevices.getDisplayMedia({
-                        video: true,
+                }
+
+                // Universal Mobile Audio Capture (Android, iPhone/iOS, HarmonyOS, Tablet)
+                try {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        showToast('Browser tidak mendukung penangkapan audio.');
+                        return;
+                    }
+                    tabCaptureStream = await navigator.mediaDevices.getUserMedia({
                         audio: {
                             echoCancellation: false,
                             noiseSuppression: false,
-                            autoGainControl: false
+                            autoGainControl: false,
+                            sampleRate: 48000,
+                            channelCount: 2
                         }
                     });
-                    // Matikan track video agar ringan, ambil audio-nya saja
-                    tabCaptureStream.getVideoTracks().forEach(t => t.stop());
-                    const audioTracks = tabCaptureStream.getAudioTracks();
-                    if (!audioTracks.length) {
-                        showToast('Audio tab tidak tercentang! Ulangi dan aktifkan "Share tab audio".');
-                        return;
-                    }
-                    tabCaptureSource = ctx.createMediaStreamSource(new MediaStream(audioTracks));
+                    tabCaptureSource = ctx.createMediaStreamSource(tabCaptureStream);
+                    tabMonitorMuteGain = ctx.createGain();
+                    tabMonitorMuteGain.gain.value = 1.0;
+
                     tabCaptureSource.connect(subsonicHpfFilter);
+                    tabCaptureSource.connect(tabMonitorMuteGain);
+                    tabMonitorMuteGain.connect(analyserNode);
+                    tabMonitorMuteGain.connect(vuSplitter);
+
                     isTabCaptureActive = true;
-                    if (btn) btn.innerHTML = '<span>⏹️ Stop Audio YT</span>';
-                    if (sourceLabel) sourceLabel.textContent = 'Audio YouTube Tab Aktif (EQ + RTA)';
-                    showToast('Audio YouTube berhasil masuk ke 10-Band EQ & 31-Band RTA!');
+                    if (btn) btn.innerHTML = '<span>⏹️ Stop Audio HP</span>';
+                    if (sourceLabel) sourceLabel.textContent = 'Mobile Audio Sync Aktif (RTA & VU Meter)';
+                    showToast('Mode HP Aktif! Putar video YouTube sekarang untuk melihat RTA bergerak.');
                 } catch (err) {
-                    showToast('Penangkapan audio tab dibatalkan.');
+                    showToast('Izin audio HP ditolak. Pastikan izin Mikrofon/Audio di browser aktif.');
                 }
             }
 
@@ -1498,7 +1954,7 @@
                     isLineInActive = true;
                     if (btn) btn.innerHTML = '<span>⏹️ Matikan Line-In</span>';
                     if (sourceLabel) sourceLabel.textContent = 'Line-In / Mic Soundcard Aktif (EQ + RTA)';
-                    showToast('Line-In / Mic terhubung ke 10-Band EQ & RTA!');
+                    showToast('Line-In / Mic terhubung ke 15-Band EQ & RTA!');
                 } catch (err) {
                     showToast('Izin input audio ditolak atau perangkat tidak terdeteksi.');
                 }
@@ -1506,15 +1962,16 @@
 
             function initApp() {
                 buildEqFaders();
+                startRtaLoop();
                 try {
-                    const savedCustom = localStorage.getItem('ktv_custom_music_preset');
+                    const savedCustom = localStorage.getItem('ktv_custom_music_preset_15');
                     if (savedCustom) {
                         const parsed = JSON.parse(savedCustom);
                         if (parsed && Array.isArray(parsed.bands)) {
                             MUSIC_PRESETS.custom_saved = parsed;
                             const opt = document.createElement('option');
                             opt.value = 'custom_saved';
-                            opt.textContent = '⭐ Preset Kustom Saya';
+                            opt.textContent = 'Preset Kustom Saya';
                             $('musicPresetSelect').appendChild(opt);
                         }
                     }
@@ -1531,6 +1988,47 @@
                     applyMusicPreset(e.target.value);
                 });
 
+                $('eqBypassBtn').addEventListener('click', () => {
+                    eqBypassed = !eqBypassed;
+                    const btn = $('eqBypassBtn');
+                    if (btn) {
+                        btn.textContent = eqBypassed ? '🔀 EQ: BYPASS' : '🔀 EQ: ON';
+                        btn.className = eqBypassed
+                            ? 'px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs text-amber-300 font-semibold transition'
+                            : 'px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-xs text-emerald-300 font-semibold transition';
+                    }
+                    EQ_BANDS.forEach((_, idx) => {
+                        const slider = $('eqBand_' + idx);
+                        const val = slider ? (parseFloat(slider.value) || 0) : 0;
+                        if (eqFilters[idx]) {
+                            eqFilters[idx].gain.value = eqBypassed ? 0 : val;
+                        }
+                    });
+                    showToast(eqBypassed ? 'Equalizer di-Bypass (Suara Asli)' : 'Equalizer KTV Aktif');
+                });
+
+                $('hpfFreqSlider').addEventListener('input', (e) => {
+                    const hz = parseFloat(e.target.value) || 30;
+                    $('hpfFreqVal').textContent = hz + ' Hz';
+                    if (subsonicHpfFilter && $('hpfToggle').checked) {
+                        subsonicHpfFilter.frequency.value = hz;
+                    }
+                });
+
+                $('lpfFreqSlider').addEventListener('input', (e) => {
+                    const hz = parseFloat(e.target.value) || 18000;
+                    $('lpfFreqVal').textContent = (hz / 1000).toFixed(1) + ' kHz';
+                    if (highCutLpfFilter) {
+                        highCutLpfFilter.frequency.value = hz;
+                    }
+                });
+
+                $('eqQSlider').addEventListener('input', (e) => {
+                    const q = parseFloat(e.target.value) || 1.8;
+                    $('eqQVal').textContent = q.toFixed(1) + ' (KTV)';
+                    eqFilters.forEach(f => { f.Q.value = q; });
+                });
+
                 $('saveCustomPresetBtn').addEventListener('click', () => {
                     const currentBands = EQ_BANDS.map((_, idx) => parseFloat($('eqBand_' + idx).value) || 0);
                     const customObj = {
@@ -1540,12 +2038,12 @@
                         mixer: MUSIC_PRESETS[$('musicPresetSelect').value]?.mixer || MUSIC_PRESETS.flat.mixer
                     };
                     MUSIC_PRESETS.custom_saved = customObj;
-                    try { localStorage.setItem('ktv_custom_music_preset', JSON.stringify(customObj)); } catch (e) {}
+                    try { localStorage.setItem('ktv_custom_music_preset_15', JSON.stringify(customObj)); } catch (e) {}
                     const sel = $('musicPresetSelect');
                     if (sel && !sel.querySelector('option[value="custom_saved"]')) {
                         const opt = document.createElement('option');
                         opt.value = 'custom_saved';
-                        opt.textContent = '⭐ Preset Kustom Saya';
+                        opt.textContent = 'Preset Kustom Saya';
                         sel.appendChild(opt);
                     }
                     if (sel) sel.value = 'custom_saved';
@@ -1553,10 +2051,11 @@
                 });
 
                 $('hpfToggle').addEventListener('change', (e) => {
+                    const hz = $('hpfFreqSlider') ? parseFloat($('hpfFreqSlider').value) : 30;
                     if (subsonicHpfFilter) {
-                        subsonicHpfFilter.frequency.value = e.target.checked ? 30 : 5;
+                        subsonicHpfFilter.frequency.value = e.target.checked ? hz : 5;
                     }
-                    showToast(e.target.checked ? '30Hz Subsonic Filter Aktif (Anti-Sember)' : '30Hz Subsonic Filter Dimatikan');
+                    showToast(e.target.checked ? 'Subsonic HPF Aktif (' + hz + 'Hz)' : 'Subsonic HPF Dimatikan');
                 });
 
                 $('flatEqBtn').addEventListener('click', () => {
@@ -1649,7 +2148,7 @@
                         if (box) box.classList.remove('hidden');
                         if (sourceLabel) sourceLabel.textContent = 'Lagu HP: ' + file.name;
                         player.play().catch(() => {});
-                        showToast('Memutar ' + prefix + file.name + ' (Full 10-Band EQ & RTA)');
+                        showToast('Memutar ' + prefix + file.name + ' (Full 15-Band EQ & RTA)');
                     }
                 }
 
