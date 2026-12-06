@@ -180,9 +180,9 @@
 
                     <!-- Shortcut Channel / Video Karaoke Valid & Lagu HP (Full EQ/RTA) -->
                     <div class="flex flex-wrap gap-1.5">
-                        <button type="button" data-yt-vid="7_S974H0L5U" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-gray-200 transition">💃 Karaoke Dangdut</button>
-                        <button type="button" data-yt-vid="tQ0yjYUFKAE" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-gray-200 transition">🎤 Karaoke Pop</button>
-                        <button type="button" data-yt-vid="jfKfPfyJRdk" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-cyan-300 transition">🔊 Lofi / Bass Stream</button>
+                        <button type="button" data-yt-vid="kJQP7kiw5Fk" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-gray-200 transition">💃 Latin / Pop Mix</button>
+                        <button type="button" data-yt-vid="9bZkp7q19f0" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-gray-200 transition">🎤 Party Dance</button>
+                        <button type="button" data-yt-vid="5qap5aO4i9A" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-cyan-300 transition">🔊 Bass / Beat Check</button>
                         <button type="button" id="ytSwitchMirrorBtn" class="px-2.5 py-1 rounded-lg bg-red-600/25 hover:bg-red-600/40 border border-red-500/40 text-[11px] text-red-200 font-semibold transition">▶️ YouTube Langsung</button>
                         <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] text-emerald-300 font-semibold transition" title="Pilih 1 atau banyak lagu MP3/WAV dari HP agar diproses langsung oleh 10-Band EQ & RTA">
                             📁 Lagu HP (Full EQ & RTA)
@@ -195,11 +195,11 @@
                         <div id="ytApiPlayer" class="w-full h-full"></div>
                         <div id="ytFallbackOverlay" class="hidden absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-4 text-center space-y-2.5 z-10">
                             <span class="text-2xl">📺</span>
-                            <p id="ytFallbackTitle" class="text-xs font-bold text-white">YouTube Memblokir Embed di Mode Pratinjau (Error 153)</p>
-                            <p class="text-[11px] text-gray-400 max-w-xs">Upload file ini ke <b>GitHub Pages (HTTPS)</b> agar YouTube berjalan penuh di dalam layar ini, atau buka video di jendela mini:</p>
+                            <p id="ytFallbackTitle" class="text-xs font-bold text-white">Video Ini Tidak Mengizinkan Pemutaran Embed (Error 150)</p>
+                            <p id="ytFallbackDesc" class="text-[11px] text-gray-400 max-w-xs">Pemilik channel video ini mematikan fitur embed. Silakan <b>tempel link video karaoke YouTube lain</b> di kolom atas, atau buka langsung di YouTube:</p>
                             <div class="flex flex-wrap justify-center gap-2 pt-1">
-                                <button type="button" id="ytOverlayMiniBtn" class="px-3 py-1.5 rounded-lg bg-ktv-pink text-white text-xs font-bold">↗ Buka Video YouTube</button>
-                                <button type="button" id="ytOverlayRetryBtn" class="px-3 py-1.5 rounded-lg bg-gray-800 border border-gray-600 text-gray-200 text-xs font-semibold">🔄 Coba Muat Ulang</button>
+                                <button type="button" id="ytOverlayMiniBtn" class="px-3 py-1.5 rounded-lg bg-ktv-pink text-white text-xs font-bold">↗ Buka di YouTube</button>
+                                <button type="button" id="ytOverlayCloseBtn" class="px-3 py-1.5 rounded-lg bg-gray-800 border border-gray-600 text-gray-200 text-xs font-semibold">✕ Tutup Pesan</button>
                             </div>
                         </div>
                     </div>
@@ -858,25 +858,7 @@
                 showToast('Preset EQ & Setting Mixer: ' + name);
             }
 
-            function extractYouTubeId(input) {
-                const trimmed = input.trim();
-                if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-                try {
-                    const urlObj = new URL(trimmed.startsWith('http') ? trimmed : 'https://' + trimmed);
-                    if (urlObj.hostname.includes('youtu.be')) {
-                        const id = urlObj.pathname.replace('/', '').slice(0, 11);
-                        if (/^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
-                    }
-                    const vParam = urlObj.searchParams.get('v');
-                    if (vParam && /^[a-zA-Z0-9_-]{11}$/.test(vParam)) return vParam;
-                    const pathMatch = urlObj.pathname.match(/\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
-                    if (pathMatch) return pathMatch[1];
-                } catch (e) {}
-                const match = trimmed.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-                return match ? match[1] : null;
-            }
-
-            let currentYtVideoId = 'jfKfPfyJRdk';
+            let currentYtVideoId = 'kJQP7kiw5Fk';
             let ytApiPlayer = null;
             let ytApiReady = false;
             let ytDirectDomainMode = 0; // 0: youtube.com, 1: youtube-nocookie.com
@@ -885,10 +867,12 @@
                 { name: 'YouTube No-Cookie', host: 'https://www.youtube-nocookie.com' }
             ];
 
-            function showYtFallback(reasonText) {
+            function showYtFallback(reasonText, descText) {
                 const overlay = $('ytFallbackOverlay');
                 const title = $('ytFallbackTitle');
+                const desc = $('ytFallbackDesc');
                 if (title && reasonText) title.textContent = reasonText;
+                if (desc && descText) desc.innerHTML = descText;
                 if (overlay) overlay.classList.remove('hidden');
             }
 
@@ -930,11 +914,27 @@
                         playerVars: playerVars,
                         events: {
                             onReady: function(ev) {
+                                hideYtFallback();
                                 try { ev.target.playVideo(); } catch (e) {}
+                            },
+                            onStateChange: function(ev) {
+                                if (ev && (ev.data === 1 || ev.data === 3)) {
+                                    hideYtFallback();
+                                }
                             },
                             onError: function(ev) {
                                 const code = ev ? ev.data : 153;
-                                showYtFallback('Pemutar YouTube Diblokir Lingkungan Ini (Kode Error ' + code + ')');
+                                if (code === 150 || code === 101) {
+                                    showYtFallback(
+                                        'Video Ini Dikunci Pemiliknya (Error ' + code + ')',
+                                        'Pemilik channel video tersebut melarang pemutaran di luar aplikasi YouTube. <b>Tempel link video karaoke lain</b> di kotak pencarian atas atau klik tombol di bawah:'
+                                    );
+                                } else {
+                                    showYtFallback(
+                                        'Video Tidak Tersedia / Diblokir (Error ' + code + ')',
+                                        'Coba tempel <b>link video karaoke YouTube lain</b> di kotak pencarian atas atau klik tombol di bawah:'
+                                    );
+                                }
                             }
                         }
                     });
@@ -1363,14 +1363,8 @@
 
                 $('ytPopoutBtn').addEventListener('click', openCurrentYtExternal);
                 if ($('ytOverlayMiniBtn')) $('ytOverlayMiniBtn').addEventListener('click', openCurrentYtExternal);
-                if ($('ytOverlayRetryBtn')) {
-                    $('ytOverlayRetryBtn').addEventListener('click', () => {
-                        if (ytApiPlayer && typeof ytApiPlayer.destroy === 'function') {
-                            try { ytApiPlayer.destroy(); } catch (e) {}
-                            ytApiPlayer = null;
-                        }
-                        createOrLoadYtPlayer(currentYtVideoId);
-                    });
+                if ($('ytOverlayCloseBtn')) {
+                    $('ytOverlayCloseBtn').addEventListener('click', hideYtFallback);
                 }
 
                 document.querySelectorAll('.yt-quick-btn').forEach(btn => {
