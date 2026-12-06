@@ -131,16 +131,13 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <div id="dspStatusPill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-900 border border-gray-800 text-[11px] font-mono text-gray-400">
+                <div id="dspStatusPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-900 border border-gray-800 text-[11px] font-mono text-gray-400">
                     <span id="dspDot" class="w-2 h-2 rounded-full bg-gray-500"></span>
-                    <span id="dspStatusText">DSP Standby</span>
+                    <span id="dspStatusText">DSP Ready</span>
                 </div>
-                <button id="captureTabBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold transition flex items-center gap-1.5">
-                    <span>🔊 Tangkap Audio YT</span>
-                </button>
-                <button id="lineInBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-ktv-cyan/15 hover:bg-ktv-cyan/25 border border-ktv-cyan/40 text-ktv-cyan text-xs font-semibold transition flex items-center gap-1.5">
-                    <span>🔌 Line-In / AUX</span>
-                </button>
+                <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-ktv-cyan/10 border border-ktv-cyan/30 text-[11px] font-semibold text-ktv-cyan">
+                    <span>YT / MP3 → EQ → Mixer → Live</span>
+                </span>
             </div>
         </div>
     </header>
@@ -235,15 +232,12 @@
                     <audio id="localAudioPlayer" crossorigin="anonymous" controls class="w-full h-8 rounded-lg"></audio>
                 </div>
 
-                <!-- Mobile Capture Anti-Storing Control -->
-                <div class="bg-black/40 border border-gray-800/80 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <label class="flex items-center gap-2 cursor-pointer text-gray-300">
-                        <input id="muteMicMonitorChk" type="checkbox" checked class="accent-ktv-cyan rounded">
-                        <span>Bisukan Monitor Mic (Anti-Storing di HP)</span>
-                    </label>
+                <!-- Routing Signal Flow Badge -->
+                <div class="bg-black/40 border border-gray-800/80 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span class="text-gray-400">Jalur Output: <strong class="text-ktv-cyan">YouTube / MP3 → 10-Band EQ → Mixer → Soundcard → HP Live</strong></span>
                     <div class="flex items-center gap-1.5">
-                        <span class="text-gray-400">Gain RTA:</span>
-                        <input id="rtaBoostSlider" type="range" min="1" max="4" step="0.2" value="2.2" class="h-slider w-16">
+                        <span class="text-gray-400">Sensitivitas RTA:</span>
+                        <input id="rtaBoostSlider" type="range" min="1" max="4" step="0.2" value="1.6" class="h-slider w-16">
                     </div>
                 </div>
             </div>
@@ -1768,7 +1762,7 @@
                         ctx.stroke();
                     }
 
-                    const boost = parseFloat($('rtaBoostSlider')?.value) || 2.2;
+                    const boost = parseFloat($('rtaBoostSlider')?.value) || 1.6;
 
                     if (analyserLeft && analyserRight) {
                         analyserLeft.getByteFrequencyData(freqDataL);
@@ -2007,14 +2001,6 @@
                     if (limiterNode) limiterNode.ratio.value = e.target.checked ? 16.0 : 1.0;
                 });
 
-                // Anti-Storing Monitor Toggle
-                $('muteMicMonitorChk').addEventListener('change', (e) => {
-                    if (micMonitorGain) {
-                        micMonitorGain.gain.value = e.target.checked ? 0.0 : 1.0;
-                        showToast(e.target.checked ? 'Monitor mic dibisukan (Anti-Storing)' : 'Monitor mic aktif (Gunakan Headset)');
-                    }
-                });
-
                 // YouTube Search & Play Actions
                 function handleYtSearchOrPlay() {
                     const raw = $('ytInput').value.trim();
@@ -2068,10 +2054,6 @@
                 $('localAudioPlayer').addEventListener('ended', () => {
                     if (localPlaylist.length > 1) playLocalTrack(currentTrackIndex + 1);
                 });
-
-                // Audio Capture Buttons
-                $('captureTabBtn').addEventListener('click', () => startAudioCapture(false));
-                $('lineInBtn').addEventListener('click', () => startAudioCapture(true));
 
                 loadYouTubeApiScript();
                 startRtaLoop();
