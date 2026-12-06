@@ -8,6 +8,6 @@
   "short_name": "aiv-97.github",
   "start_url": "/",
   "theme_color": "#ffffff",
-  "id": "gga",
-  "description": "sdsd"
+  "id": "gga-mixer",
+  "description": "mixer for audio streaming"
 }
