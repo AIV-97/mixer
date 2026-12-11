@@ -3,1724 +3,1298 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KTV & DJ Music Audio Processor Studio</title>
+    <title>GG Audio Mixer Stream 6 - AI Auto-Mastering Advisor</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <script>
-        if (window.tailwind) {
-            window.tailwind.config = {
-                darkMode: 'class',
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['Inter', 'sans-serif'],
-                            mono: ['JetBrains Mono', 'monospace'],
-                        },
-                        colors: {
-                            ktv: {
-                                cyan: '#00f2fe',
-                                pink: '#fe2c55',
-                                dark: '#0b0c10',
-                                card: '#14161f',
-                                panel: '#1a1d29',
-                                border: '#2a2e3f'
-                            }
-                        }
-                    }
-                }
-            };
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
-        /* Horizontal Range Slider */
-        input[type=range].h-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            background: transparent;
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0e14;
+            color: #e2e8f0;
+            user-select: none;
         }
-        input[type=range].h-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 16px;
-            width: 16px;
-            border-radius: 50%;
-            background: #ffffff;
-            cursor: pointer;
-            margin-top: -5px;
-            box-shadow: 0 0 8px rgba(0, 242, 254, 0.8);
-            border: 2px solid #00f2fe;
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
         }
-        input[type=range].h-slider::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 6px;
-            cursor: pointer;
-            background: #2a2e3f;
-            border-radius: 999px;
+        /* Tekstur sasis logam hitam GG Audio Mixer Stream 6 */
+        .mixer-chassis {
+            background: #141518;
+            border: 3px solid #26292e;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255,255,255,0.08);
         }
-
-        /* Vertical KTV Graphic EQ Fader */
-        .eq-slider-wrap {
-            height: 145px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        /* Lekukan pinggang pemisah panel atas (jack) dan panel bawah (kenop) */
+        .chassis-waist {
+            height: 14px;
+            background: linear-gradient(180deg, #090a0c 0%, #1d1f24 55%, #121316 100%);
+            border-top: 1px solid #000;
+            border-bottom: 1px solid #2e323a;
+            margin: 0 -6px;
         }
-        input[type=range].v-eq {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 135px;
-            height: 6px;
-            background: #252938;
-            border-radius: 999px;
-            transform: rotate(-90deg);
-            cursor: pointer;
-            outline: none;
+        /* Animasi jarum kenop putar analog */
+        .knob-pointer {
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: 50% 50%;
         }
-        input[type=range].v-eq::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 18px;
-            height: 12px;
-            border-radius: 4px;
-            background: linear-gradient(180deg, #00f2fe, #0284c7);
-            border: 1px solid #ffffff;
-            box-shadow: 0 0 8px rgba(0, 242, 254, 0.7);
-            cursor: pointer;
+        /* Efek menyala saat kenop disarankan untuk diubah */
+        .knob-highlight {
+            filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.95));
         }
-        input[type=range].v-eq.bass-band::-webkit-slider-thumb {
-            background: linear-gradient(180deg, #fe2c55, #be123c);
-            box-shadow: 0 0 8px rgba(254, 44, 85, 0.7);
+        /* Animasi slider Graphic EQ 7-Band */
+        .eq-slider-thumb {
+            transition: bottom 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .glow-cyan { box-shadow: 0 0 24px rgba(0, 242, 254, 0.12); }
-        .glow-pink { box-shadow: 0 0 24px rgba(254, 44, 85, 0.12); }
-
-        /* Analog Mixer Visual Knob */
-        .mixer-knob {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #374151, #111827);
-            border: 2px solid #4b5563;
-            position: relative;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.15);
+        /* Layar LED Segmen Kuning khas 99 bLUE */
+        .led-display {
+            background-color: #12100a;
+            border: 1.5px solid #3f3b32;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
+            color: #facc15;
+            text-shadow: 0 0 8px rgba(250, 204, 21, 0.75);
         }
-        .mixer-knob::after {
-            content: '';
-            position: absolute;
-            top: 3px;
-            left: 50%;
-            width: 2.5px;
-            height: 11px;
-            background: #00f2fe;
-            border-radius: 2px;
-            transform-origin: 50% 13px;
-            transform: translateX(-50%) rotate(var(--knob-deg, 0deg));
-        }
-        .mixer-knob.pink::after { background: #fe2c55; }
-        .mixer-knob.amber::after { background: #fbbf24; }
     </style>
 </head>
-<body class="bg-ktv-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-ktv-pink selection:text-white">
+<body class="min-h-screen flex flex-col items-center justify-start p-2 sm:p-5">
 
-    <!-- Header -->
-    <header class="border-b border-ktv-border bg-ktv-card/90 backdrop-blur-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-ktv-cyan to-ktv-pink flex items-center justify-center shadow-lg">
-                    <span class="text-xl">🎛️</span>
+    <!-- Container Utama -->
+    <div class="w-full max-w-3xl space-y-4">
+
+        <!-- Bar Kontrol AI Auto-Mastering di Atas Mixer -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-orange-600 flex items-center justify-center font-black text-white text-sm shadow">GG</div>
+                    <div>
+                        <h1 class="font-bold text-sm sm:text-base text-white leading-none">GG AUDIO MIXER STREAM 6 — Auto-Mastering AI</h1>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Analisa Otomatis 2 Menit & Penguncian Setting Mixing Profesional</p>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="font-bold text-base sm:text-lg tracking-tight flex items-center gap-2">
-                        KTV & DJ <span class="text-transparent bg-clip-text bg-gradient-to-r from-ktv-cyan to-ktv-pink">Music Processor</span>
-                    </h1>
-                    <p class="text-[11px] text-gray-400">10-Band Graphic EQ • 31-Band RTA • YouTube & MP3 Player</p>
+                <div id="statusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1.5">
+                    <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    <span id="statusText">STANDBY</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-2.5">
-                <div id="statusBadge" class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-900 border border-gray-700 text-xs font-medium text-gray-400">
-                    <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-gray-500"></span>
-                    <span id="statusText">DSP Standby</span>
+            <!-- Toast Banner -->
+            <div id="toastBanner" class="hidden bg-amber-500/20 border border-amber-500/40 rounded-xl px-3 py-2 text-xs text-amber-200 flex items-center justify-between">
+                <span id="toastMessage">Pesan sistem</span>
+                <button onclick="hideToast()" class="text-amber-300 font-bold ml-3">✕</button>
+            </div>
+
+            <!-- Tombol Aksi Utama -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button id="btnPower" onclick="toggleMicAnalyzer()" class="w-full py-2.5 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                    </svg>
+                    <span id="btnPowerText">1. MULAI ANALISA AUTO-MASTERING</span>
+                </button>
+
+                <button id="btnDemoSynth" onclick="toggleDemoSimulation()" class="w-full py-2.5 px-3 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                    <span id="btnDemoText">SIMULASI AUTO-CALIBRATE (2 MENIT)</span>
+                </button>
+            </div>
+
+            <!-- Bar Progres Kalibrasi Otomatis (Auto-Lock dalam 2 Menit) -->
+            <div id="calibrationBox" class="hidden bg-slate-950 border border-amber-500/40 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold text-amber-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                        AI SEDANG MENGANALISA SPEKTRUM & MENGUNCI OTOMATIS...
+                    </span>
+                    <span id="calibTimerText" class="mono font-extrabold text-white">02:00</span>
                 </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="calibProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-100" style="width: 0%;"></div>
+                </div>
+                <div class="flex justify-end">
+                    <button onclick="lockAndSuggestFinal()" class="text-[10px] font-bold text-amber-300 hover:text-white underline">
+                        Kunci Sekarang (Lewati Sisa Waktu) →
+                    </button>
+                </div>
+            </div>
 
-                <button id="captureTabAudioBtn" type="button" title="Tangkap suara dari video YouTube di tab ini agar masuk ke 10-Band EQ & RTA" class="px-3 py-2 rounded-xl font-semibold text-xs bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-200 shadow-lg active:scale-95 transition flex items-center gap-1.5">
-                    <span>🔊 Tangkap Audio YT</span>
-                </button>
-
-                <button id="toggleLineInBtn" type="button" class="px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm bg-gradient-to-r from-ktv-cyan to-ktv-pink text-white shadow-lg hover:opacity-90 active:scale-95 transition flex items-center gap-1.5">
-                    <span>🔌 Line-In / Mic RTA</span>
-                </button>
+            <!-- Pemilih Genre + Mini Spectrum Analyzer -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center pt-1">
+                <div class="sm:col-span-5 flex gap-1.5">
+                    <button onclick="setGenre('dangdut')" id="genre-dangdut" class="genre-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-orange-600 text-white border border-orange-400">Dangdut</button>
+                    <button onclick="setGenre('pop')" id="genre-pop" class="genre-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Pop</button>
+                    <button onclick="setGenre('akustik')" id="genre-akustik" class="genre-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Akustik</button>
+                </div>
+                <div class="sm:col-span-7 bg-slate-950 rounded-lg border border-slate-800 px-2 py-1 flex items-center gap-2">
+                    <canvas id="spectrumCanvas" class="w-full h-8"></canvas>
+                    <span id="mixScoreBadge" class="mono text-[10px] font-bold text-amber-400 whitespace-nowrap">SKOR: --</span>
+                </div>
             </div>
         </div>
-    </header>
 
-    <!-- Toast Notification -->
-    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-ktv-card border border-ktv-cyan text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
-        <div class="w-2 h-2 rounded-full bg-ktv-cyan animate-ping"></div>
-        <p id="toastMessage" class="text-xs sm:text-sm font-medium"></p>
+        <!-- ===================================================================== -->
+        <!-- REPLIKA FISIK 1:1 — GG AUDIO MIXER STREAM 6 (SESUAI FOTO CLOSE-UP)   -->
+        <!-- ===================================================================== -->
+        <div class="mixer-chassis rounded-2xl p-2 sm:p-3 overflow-x-auto">
+            <div class="min-w-[680px]">
+
+                <!-- PANEL ATAS: HEADER JACK, PHANTOM, 5/6 USB, CD/TAPE, AUX1/PHONE, MAIN OUT & LAYAR 99 bLUE -->
+                <div class="bg-[#1b1d21] border border-zinc-700/80 rounded-t-xl p-2">
+                    <div class="grid grid-cols-12 gap-1">
+
+                        <!-- KOLOM 1-4 (6 Kolom): LOGO GG AUDIO MIXER STREAM 6 + 4 COMBO JACK + TOMBOL MERAH PHANTOM -->
+                        <div class="col-span-6 flex flex-col">
+                            <div class="flex items-center justify-between px-1 pb-1 border-b border-orange-500/80">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-orange-500 font-black text-base leading-none">G</span>
+                                    <span class="font-black text-xs tracking-wide text-zinc-100">GG AUDIO MIXER <span class="text-orange-500">STREAM 6</span></span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-4 divide-x divide-orange-500/70 pt-1">
+                                <!-- CH 1 -->
+                                <div class="flex flex-col items-center px-1">
+                                    <div class="w-full flex justify-between items-center text-[6.5px] font-bold text-zinc-300 mb-1 border-b border-orange-500/50 pb-0.5">
+                                        <span>LINE IN<br>/MIC</span>
+                                        <span class="bg-orange-600 text-white px-1 rounded-xs text-[8px] font-black">1</span>
+                                    </div>
+                                    <div class="w-10 h-10 rounded-full bg-zinc-950 border-2 border-zinc-600 flex items-center justify-center shadow-inner">
+                                        <div class="w-6 h-6 rounded-full bg-zinc-900 border border-zinc-500 flex items-center justify-center">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-zinc-950 border border-zinc-600"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1 mt-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-zinc-700 border border-zinc-600"></span>
+                                        <span class="text-[6px] text-zinc-400">+48V</span>
+                                    </div>
+                                    <div class="w-3.5 h-2.5 bg-red-600 rounded-xs mt-0.5 border border-red-400/60 shadow"></div>
+                                    <span class="text-[6px] font-bold text-zinc-400 mt-0.5">PHANTOM</span>
+                                </div>
+
+                                <!-- CH 2 -->
+                                <div class="flex flex-col items-center px-1">
+                                    <div class="w-full flex justify-between items-center text-[6.5px] font-bold text-zinc-300 mb-1 border-b border-orange-500/50 pb-0.5">
+                                        <span>LINE IN<br>/MIC</span>
+                                        <span class="bg-orange-600 text-white px-1 rounded-xs text-[8px] font-black">2</span>
+                                    </div>
+                                    <div class="w-10 h-10 rounded-full bg-zinc-950 border-2 border-zinc-600 flex items-center justify-center shadow-inner">
+                                        <div class="w-6 h-6 rounded-full bg-zinc-900 border border-zinc-500 flex items-center justify-center">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-zinc-950 border border-zinc-600"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1 mt-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-zinc-700 border border-zinc-600"></span>
+                                        <span class="text-[6px] text-zinc-400">+48V</span>
+                                    </div>
+                                    <div class="w-3.5 h-2.5 bg-red-600 rounded-xs mt-0.5 border border-red-400/60 shadow"></div>
+                                    <span class="text-[6px] font-bold text-zinc-400 mt-0.5">PHANTOM</span>
+                                </div>
+
+                                <!-- CH 3 -->
+                                <div class="flex flex-col items-center px-1">
+                                    <div class="w-full flex justify-between items-center text-[6.5px] font-bold text-zinc-300 mb-1 border-b border-orange-500/50 pb-0.5">
+                                        <span>LINE IN<br>/MIC</span>
+                                        <span class="bg-orange-600 text-white px-1 rounded-xs text-[8px] font-black">3</span>
+                                    </div>
+                                    <div class="w-10 h-10 rounded-full bg-zinc-950 border-2 border-zinc-600 flex items-center justify-center shadow-inner">
+                                        <div class="w-6 h-6 rounded-full bg-zinc-900 border border-zinc-500 flex items-center justify-center">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-zinc-950 border border-zinc-600"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1 mt-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-zinc-700 border border-zinc-600"></span>
+                                        <span class="text-[6px] text-zinc-400">+48V</span>
+                                    </div>
+                                    <div class="w-3.5 h-2.5 bg-red-600 rounded-xs mt-0.5 border border-red-400/60 shadow"></div>
+                                    <span class="text-[6px] font-bold text-zinc-400 mt-0.5">PHANTOM</span>
+                                </div>
+
+                                <!-- CH 4 -->
+                                <div class="flex flex-col items-center px-1">
+                                    <div class="w-full flex justify-between items-center text-[6.5px] font-bold text-zinc-300 mb-1 border-b border-orange-500/50 pb-0.5">
+                                        <span>LINE IN<br>/MIC</span>
+                                        <span class="bg-orange-600 text-white px-1 rounded-xs text-[8px] font-black">4</span>
+                                    </div>
+                                    <div class="w-10 h-10 rounded-full bg-zinc-950 border-2 border-zinc-600 flex items-center justify-center shadow-inner">
+                                        <div class="w-6 h-6 rounded-full bg-zinc-900 border border-zinc-500 flex items-center justify-center">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-zinc-950 border border-zinc-600"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1 mt-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-zinc-700 border border-zinc-600"></span>
+                                        <span class="text-[6px] text-zinc-400">+48V</span>
+                                    </div>
+                                    <div class="w-3.5 h-2.5 bg-red-600 rounded-xs mt-0.5 border border-red-400/60 shadow"></div>
+                                    <span class="text-[6px] font-bold text-zinc-400 mt-0.5">PHANTOM</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KOLOM KANAN ATAS (6 Kolom): 5/6 USB + CD/TAPE + AUX1/PHONE + MAIN OUT + 99 DSP LED -->
+                        <div class="col-span-6 flex flex-col justify-between pl-1 border-l border-orange-500/70">
+                            <div class="grid grid-cols-12 gap-1 items-start">
+                                <!-- 5/6 USB Stereo Jack + Switch -->
+                                <div class="col-span-2 flex flex-col items-center border-r border-zinc-800 pr-0.5">
+                                    <span class="text-[6px] font-bold text-zinc-300 text-center leading-tight">5/6 USB<br><span class="text-[5.5px] text-zinc-400">5/L MONO</span></span>
+                                    <div class="w-5 h-5 rounded-full bg-zinc-950 border-2 border-zinc-400 mt-0.5"></div>
+                                    <span class="text-[5.5px] text-zinc-400 mt-0.5">6/R</span>
+                                    <div class="w-5 h-5 rounded-full bg-zinc-950 border-2 border-zinc-400"></div>
+                                    <span class="text-[5px] text-zinc-400 mt-0.5">▲ 5/6</span>
+                                    <div class="w-3 h-2 bg-red-600 rounded-xs border border-red-400/60"></div>
+                                    <span class="text-[5px] text-zinc-400">▼ USB</span>
+                                </div>
+
+                                <!-- CD/TAPE RCA (Putih atas, Merah bawah) -->
+                                <div class="col-span-3 flex flex-col items-center border-r border-zinc-800 px-0.5">
+                                    <span class="text-[6.5px] font-bold text-zinc-300">CD/TAPE</span>
+                                    <div class="flex justify-around w-full text-[5px] text-zinc-400 mb-0.5">
+                                        <span>INPUT</span><span>OUTPUT</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        <div class="w-4 h-4 rounded-full bg-zinc-950 border-[2.5px] border-zinc-200"></div>
+                                        <div class="w-4 h-4 rounded-full bg-zinc-950 border-[2.5px] border-zinc-200"></div>
+                                        <div class="w-4 h-4 rounded-full bg-zinc-950 border-[2.5px] border-red-500"></div>
+                                        <div class="w-4 h-4 rounded-full bg-zinc-950 border-[2.5px] border-red-500"></div>
+                                    </div>
+                                    <div class="flex justify-around w-full text-[5px] text-zinc-400 mt-0.5">
+                                        <span>R</span><span>R</span>
+                                    </div>
+                                </div>
+
+                                <!-- AUX 1 & PHONE 6.5mm -->
+                                <div class="col-span-2 flex flex-col items-center border-r border-zinc-800 px-0.5">
+                                    <span class="text-[6.5px] font-bold text-zinc-300">AUX 1</span>
+                                    <div class="w-5 h-5 rounded-full bg-zinc-950 border-2 border-zinc-400 mt-0.5"></div>
+                                    <span class="text-[5.5px] font-bold text-zinc-300 mt-1">PHONE 🎧</span>
+                                    <div class="w-5 h-5 rounded-full bg-zinc-950 border-2 border-zinc-400 mt-0.5"></div>
+                                </div>
+
+                                <!-- MAIN OUT (2 XLR atas + 2 Jack L/R bawah) -->
+                                <div class="col-span-5 flex flex-col items-center">
+                                    <span class="text-[6.5px] font-bold text-zinc-300">MAIN <span class="text-orange-500">OUT</span></span>
+                                    <div class="flex justify-around w-full mt-0.5">
+                                        <div class="w-7 h-7 rounded-full bg-zinc-950 border-2 border-zinc-500 flex items-center justify-center">
+                                            <div class="w-1 h-1 rounded-full bg-zinc-400 mx-0.5"></div>
+                                            <div class="w-1 h-1 rounded-full bg-zinc-400 mx-0.5"></div>
+                                        </div>
+                                        <div class="w-7 h-7 rounded-full bg-zinc-950 border-2 border-zinc-500 flex items-center justify-center">
+                                            <div class="w-1 h-1 rounded-full bg-zinc-400 mx-0.5"></div>
+                                            <div class="w-1 h-1 rounded-full bg-zinc-400 mx-0.5"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-around w-full mt-1 items-center">
+                                        <div class="w-5 h-5 rounded-full bg-zinc-950 border-2 border-zinc-400"></div>
+                                        <span class="text-[5.5px] text-zinc-400">L</span>
+                                        <div class="w-5 h-5 rounded-full bg-zinc-950 border-2 border-zinc-400"></div>
+                                        <span class="text-[5.5px] text-zinc-400">R</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Baris Layar Digital 99 bLUE + Tombol MP3 + Port USB Vertikal -->
+                            <div class="flex items-center justify-between bg-zinc-950/90 px-1.5 py-1 rounded border border-zinc-800 mt-1">
+                                <div class="flex flex-col">
+                                    <div class="led-display px-2.5 py-0.5 rounded-xs mono font-extrabold text-sm tracking-widest flex items-center gap-2">
+                                        <span id="ledDspNumber">99</span>
+                                        <span class="text-xs">bLUE</span>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-1">
+                                        <span class="text-[9px] font-black text-orange-500">99<span class="text-white">DSP</span></span>
+                                        <div class="flex gap-1.5">
+                                            <div class="flex flex-col items-center"><span class="w-3 h-2 rounded-full bg-zinc-300"></span><span class="text-[4.5px] text-zinc-400">MP3-</span></div>
+                                            <div class="flex flex-col items-center"><span class="w-3 h-2 rounded-full bg-zinc-300"></span><span class="text-[4.5px] text-zinc-400">MP3+</span></div>
+                                            <div class="flex flex-col items-center"><span class="w-3 h-2 rounded-full bg-zinc-300"></span><span class="text-[4.5px] text-zinc-400">MP3/PP</span></div>
+                                            <div class="flex flex-col items-center"><span class="w-3 h-2 rounded-full bg-zinc-300"></span><span class="text-[4.5px] text-zinc-400">MODE</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Port USB Vertikal + Ikon Laptop Sound Card -->
+                                <div class="flex items-center gap-1.5 pl-1.5 border-l border-zinc-800">
+                                    <div class="w-2.5 h-6 bg-zinc-300 border border-zinc-500 rounded-xs flex items-center justify-center">
+                                        <div class="w-1 h-4 bg-zinc-900"></div>
+                                    </div>
+                                    <div class="text-[5px] text-zinc-400 leading-tight font-bold">
+                                        💻<br>SOUND<br>CARD
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- LEKUKAN PINGGANG SASIS HITAM ANTARA PANEL JACK & PANEL KENOP -->
+                <div class="chassis-waist"></div>
+
+                <!-- PANEL BAWAH: 5 STRIP CHANNEL (KIRI) + 7-BAND GEQ, MASTER FX, POWER & MAIN FADER (KANAN) -->
+                <div class="grid grid-cols-12 gap-1.5 pt-2">
+
+                    <!-- KOLOM KIRI (7 Kolom): 5 STRIP CHANNEL VERTIKAL (CH 1, 2, 3, 4, 5/6) -->
+                    <div class="col-span-7 grid grid-cols-5 border border-orange-500/80 rounded-bl-xl bg-[#181a1e] overflow-hidden" id="channelStripsContainer">
+                        <!-- Diisi otomatis via JavaScript -->
+                    </div>
+
+                    <!-- KOLOM KANAN (5 Kolom): 7-BAND GEQ (ATAS) + MASTER FX, DSP TABLE, PHONE, POWER & MAIN FADER (BAWAH) -->
+                    <div class="col-span-5 flex flex-col gap-1.5">
+
+                        <!-- 1. 7 BAND STEREO GRAPHIC EQUALIZER -->
+                        <div class="border border-orange-500/80 bg-[#181a1e] p-2 rounded-tr-sm">
+                            <div class="text-center text-[7.5px] font-bold text-zinc-200 tracking-wider mb-1.5 border-b border-zinc-800 pb-0.5">
+                                7 BAND STEREO GRAPHIC EQUALIZER
+                            </div>
+
+                            <!-- 7 Slider Fisik (63, 160, 400, 1K, 2.5K, 6.3K, 16K) -->
+                            <div class="grid grid-cols-7 gap-1 px-1">
+                                <div class="flex flex-col items-center">
+                                    <span id="geqVal0" class="text-[7.5px] mono text-amber-400 font-bold mb-0.5">+4</span>
+                                    <div class="w-1.5 h-16 bg-zinc-950 border border-zinc-700 rounded-full relative flex justify-center">
+                                        <div class="w-3.5 h-0.5 bg-zinc-500 absolute top-1/2"></div>
+                                        <div id="geqThumb0" class="eq-slider-thumb w-3.5 h-2 bg-zinc-200 border border-zinc-950 rounded-xs shadow absolute" style="bottom: 66%;"></div>
+                                    </div>
+                                    <span class="text-[6.5px] mono text-zinc-300 mt-1">63</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <span id="geqVal1" class="text-[7.5px] mono text-amber-400 font-bold mb-0.5">+2</span>
+                                    <div class="w-1.5 h-16 bg-zinc-950 border border-zinc-700 rounded-full relative flex justify-center">
+                                        <div class="w-3.5 h-0.5 bg-zinc-500 absolute top-1/2"></div>
+                                        <div id="geqThumb1" class="eq-slider-thumb w-3.5 h-2 bg-zinc-200 border border-zinc-950 rounded-xs shadow absolute" style="bottom: 58%;"></div>
+                                    </div>
+                                    <span class="text-[6.5px] mono text-zinc-300 mt-1">160</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <span id="geqVal2" class="text-[7.5px] mono text-cyan-400 font-bold mb-0.5">-2</span>
+                                    <div class="w-1.5 h-16 bg-zinc-950 border border-zinc-700 rounded-full relative flex justify-center">
+                                        <div class="w-3.5 h-0.5 bg-zinc-500 absolute top-1/2"></div>
+                                        <div id="geqThumb2" class="eq-slider-thumb w-3.5 h-2 bg-zinc-200 border border-zinc-950 rounded-xs shadow absolute" style="bottom: 42%;"></div>
+                                    </div>
+                                    <span class="text-[6.5px] mono text-zinc-300 mt-1">400</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <span id="geqVal3" class="text-[7.5px] mono text-zinc-400 font-bold mb-0.5">0</span>
+                                    <div class="w-1.5 h-16 bg-zinc-950 border border-zinc-700 rounded-full relative flex justify-center">
+                                        <div class="w-3.5 h-0.5 bg-zinc-500 absolute top-1/2"></div>
+                                        <div id="geqThumb3" class="eq-slider-thumb w-3.5 h-2 bg-zinc-200 border border-zinc-950 rounded-xs shadow absolute" style="bottom: 50%;"></div>
+                                    </div>
+                                    <span class="text-[6.5px] mono text-zinc-300 mt-1">1K</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <span id="geqVal4" class="text-[7.5px] mono text-emerald-400 font-bold mb-0.5">+2</span>
+                                    <div class="w-1.5 h-16 bg-zinc-950 border border-zinc-700 rounded-full relative flex justify-center">
+                                        <div class="w-3.5 h-0.5 bg-zinc-500 absolute top-1/2"></div>
+                                        <div id="geqThumb4" class="eq-slider-thumb w-3.5 h-2 bg-zinc-200 border border-zinc-950 rounded-xs shadow absolute" style="bottom: 58%;"></div>
+                                    </div>
+                                    <span class="text-[6.5px] mono text-zinc-300 mt-1">2.5K</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <span id="geqVal5" class="text-[7.5px] mono text-emerald-400 font-bold mb-0.5">+4</span>
+                                    <div class="w-1.5 h-16 bg-zinc-950 border border-zinc-700 rounded-full relative flex justify-center">
+                                        <div class="w-3.5 h-0.5 bg-zinc-500 absolute top-1/2"></div>
+                                        <div id="geqThumb5" class="eq-slider-thumb w-3.5 h-2 bg-zinc-200 border border-zinc-950 rounded-xs shadow absolute" style="bottom: 66%;"></div>
+                                    </div>
+                                    <span class="text-[6.5px] mono text-zinc-300 mt-1">6.3K</span>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <span id="geqVal6" class="text-[7.5px] mono text-emerald-400 font-bold mb-0.5">+3</span>
+                                    <div class="w-1.5 h-16 bg-zinc-950 border border-zinc-700 rounded-full relative flex justify-center">
+                                        <div class="w-3.5 h-0.5 bg-zinc-500 absolute top-1/2"></div>
+                                        <div id="geqThumb6" class="eq-slider-thumb w-3.5 h-2 bg-zinc-200 border border-zinc-950 rounded-xs shadow absolute" style="bottom: 62%;"></div>
+                                    </div>
+                                    <span class="text-[6.5px] mono text-zinc-300 mt-1">16K</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. BAGIAN KANAN BAWAH: ENCODER + TABEL DSP + KENOP MASTER (CD/TAPE HIJAU) + POWER + L MAIN R -->
+                        <div class="border border-orange-500/80 bg-[#181a1e] rounded-br-xl p-1.5 flex-1 flex flex-col justify-between">
+
+                            <!-- Baris Atas: Encoder Abu-abu FX PROGRAM + Tabel Kode 99 DSP -->
+                            <div class="grid grid-cols-12 gap-1 items-center border-b border-orange-500/50 pb-1.5">
+                                <div class="col-span-4 flex flex-col items-center">
+                                    <span class="text-[5.5px] text-zinc-300 font-bold mb-0.5">FX PROGRAM (PUSH)</span>
+                                    <div class="w-9 h-9 rounded-full bg-zinc-300 border-2 border-zinc-500 shadow-md flex items-center justify-center">
+                                        <div class="w-6 h-6 rounded-full bg-zinc-200 border border-zinc-400"></div>
+                                    </div>
+                                </div>
+                                <div class="col-span-8 bg-zinc-950/90 p-1 rounded border border-zinc-800 text-[6px] leading-tight mono text-zinc-300">
+                                    <div class="flex items-center justify-between mb-0.5">
+                                        <span class="bg-orange-600 text-white font-black px-1 rounded-xs text-[7px]">DSP</span>
+                                        <span id="dspActiveTag" class="text-amber-400 font-bold">#92 MULTI 2</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-x-1">
+                                        <span>00-09 HALL</span><span>30-39 GATED 1</span>
+                                        <span>10-19 ROOM</span><span>50-59 DELAY</span>
+                                        <span>20-29 PLATE</span><span class="text-amber-300 font-bold">90-99 MULTI 2</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Baris Bawah: Kolom 4 Kenop Master (Kiri) + PHONE/POWER/LED/FADER (Kanan) -->
+                            <div class="grid grid-cols-12 gap-1 pt-1 flex-1">
+
+                                <!-- Kolom 4 Kenop Vertikal: REPEAT (Biru), AUX 1 (Kuning), M.FX (Biru), CD/TAPE (HIJAU!) -->
+                                <div class="col-span-4 flex flex-col justify-between items-center border-r border-orange-500/50 pr-1">
+                                    <!-- REPEAT (Biru) -->
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-[6.5px] text-zinc-300 font-bold">REPEAT</span>
+                                        <div class="w-7 h-7">
+                                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                                <g id="knobRepeat" class="knob-pointer" style="transform: rotate(45deg);">
+                                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#38bdf8" stroke-width="5"/>
+                                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                                </g>
+                                            </svg>
+                                        </div>
+                                        <span id="clockRepeat" class="text-[6px] mono text-sky-400 font-bold">01:30</span>
+                                    </div>
+
+                                    <!-- AUX 1 (Kuning) -->
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-[6.5px] text-zinc-300 font-bold">AUX 1</span>
+                                        <div class="w-7 h-7">
+                                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                                <g class="knob-pointer" style="transform: rotate(0deg);">
+                                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#eab308" stroke-width="5"/>
+                                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                                </g>
+                                            </svg>
+                                        </div>
+                                    </div>
+
+                                    <!-- M. FX (Biru) -->
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-[6.5px] text-zinc-300 font-bold">M. FX</span>
+                                        <div class="w-7 h-7">
+                                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                                <g id="knobMfx" class="knob-pointer" style="transform: rotate(45deg);">
+                                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#38bdf8" stroke-width="5"/>
+                                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                                </g>
+                                            </svg>
+                                        </div>
+                                        <span id="clockMfx" class="text-[6px] mono text-sky-400 font-bold">01:30</span>
+                                    </div>
+
+                                    <!-- CD/TAPE (HIJAU sesuai foto close-up) -->
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-[6.5px] text-zinc-300 font-bold">CD/TAPE</span>
+                                        <div class="w-7 h-7">
+                                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                                <g class="knob-pointer" style="transform: rotate(0deg);">
+                                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#22c55e" stroke-width="5"/>
+                                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                                </g>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Kolom Kanan: PHONE (Hijau) + POWER + LED METER + L MAIN R -->
+                                <div class="col-span-8 flex flex-col justify-between pl-0.5">
+                                    <!-- PHONE & POWER -->
+                                    <div class="flex items-center justify-around pb-1 border-b border-zinc-800">
+                                        <div class="flex flex-col items-center">
+                                            <span class="text-[6px] text-zinc-300 font-bold">PHONE 🎧</span>
+                                            <div class="w-7 h-7">
+                                                <svg viewBox="0 0 100 100" class="w-full h-full">
+                                                    <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                                    <g class="knob-pointer" style="transform: rotate(25deg);">
+                                                        <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#22c55e" stroke-width="5"/>
+                                                        <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                                    </g>
+                                                </svg>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex flex-col items-center">
+                                            <span class="text-[6px] text-zinc-300 font-bold mb-0.5">POWER</span>
+                                            <div class="w-7 h-7 rounded-full bg-red-600 border-2 border-red-400 shadow-md shadow-red-600/40 flex items-center justify-center">
+                                                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- LED Meter + Dual Main Fader -->
+                                    <div class="grid grid-cols-12 gap-0.5 items-end pt-1 flex-1">
+                                        <!-- LED Meter dengan label angka dB -->
+                                        <div class="col-span-4 flex flex-col items-center justify-end h-full">
+                                            <span class="text-[5px] text-red-400 font-bold mb-0.5">CLIP</span>
+                                            <div class="flex gap-1 items-center bg-zinc-950 px-1 py-1 rounded border border-zinc-800">
+                                                <div class="flex flex-col gap-1" id="ledColL">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-800"></span>
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-800"></span>
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                </div>
+                                                <div class="flex flex-col gap-0.5 text-[4.5px] mono text-zinc-400 leading-none">
+                                                    <span>+6</span><span>0</span><span>-6</span><span>-24</span>
+                                                </div>
+                                                <div class="flex flex-col gap-1" id="ledColR">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-800"></span>
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-800"></span>
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Fader L MAIN R -->
+                                        <div class="col-span-8 flex justify-around items-end h-full">
+                                            <div class="flex flex-col items-center">
+                                                <div class="w-2 h-24 bg-zinc-950 border border-zinc-700 rounded-full relative flex justify-center">
+                                                    <div id="faderL" class="w-5 h-7 bg-gradient-to-b from-zinc-700 via-zinc-900 to-zinc-700 border-y-2 border-red-500 rounded-xs shadow-lg absolute transition-all duration-500" style="bottom: 60%;"></div>
+                                                </div>
+                                                <span class="text-[7.5px] font-black text-zinc-200 mt-0.5">L</span>
+                                            </div>
+                                            <span class="text-[7.5px] font-black text-orange-500 mb-0.5">MAIN</span>
+                                            <div class="flex flex-col items-center">
+                                                <div class="w-2 h-24 bg-zinc-950 border border-zinc-700 rounded-full relative flex justify-center">
+                                                    <div id="faderR" class="w-5 h-7 bg-gradient-to-b from-zinc-700 via-zinc-900 to-zinc-700 border-y-2 border-red-500 rounded-xs shadow-lg absolute transition-all duration-500" style="bottom: 60%;"></div>
+                                                </div>
+                                                <span class="text-[7.5px] font-black text-zinc-200 mt-0.5">R</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- KARTU INSTRUKSI DIAGNOSA & PENYETELAN FINAL                           -->
+        <!-- ===================================================================== -->
+        <div id="diagnosticCard" class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5 shadow-xl transition-all">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span id="diagnosticTitle" class="text-xs font-bold text-slate-200">📋 PANDUAN AUTO-MASTERING GG AUDIO MIXER STREAM 6:</span>
+                <span id="signalStatusLabel" class="mono text-[11px] text-emerald-400">SINYAL AMAN</span>
+            </div>
+            <ul id="diagnosticList" class="text-xs space-y-2 text-slate-300 leading-relaxed">
+                <li class="flex items-start gap-2 text-slate-400">
+                    <span>•</span>
+                    <span>Tekan <b>"1. MULAI ANALISA AUTO-MASTERING"</b>, lalu bernyanyilah dengan iringan YouTube. Selama <b>2 menit</b> aplikasi akan membaca keseimbangan frekuensi (intro hingga reff) dan secara otomatis <b>mengunci setting mixing & mastering profesional</b> pada kenop dan 7-Band EQ di atas untuk Anda tiru.</span>
+                </li>
+            </ul>
+        </div>
+
     </div>
 
-    <!-- Main Workspace -->
-    <main class="max-w-7xl mx-auto px-4 py-4 w-full flex-grow">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-            <!-- KOLOM KIRI (5 KOLOM): PEMUTAR YOUTUBE & MUSIK LOKAL -->
-            <div class="lg:col-span-5 space-y-4">
-                <div class="bg-ktv-card border border-ktv-border rounded-2xl p-4 glow-pink space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">YOUTUBE</span>
-                            <h2 class="font-bold text-sm text-white">Pemutar Lagu & Karaoke</h2>
-                        </div>
-                        <span class="text-[10px] text-gray-400">1 Layar Tanpa Pindah Aplikasi</span>
-                    </div>
-
-                    <!-- Input Link / ID Video YouTube -->
-                    <div class="flex gap-2">
-                        <input id="ytSearchInput" type="text" placeholder="Ketik judul lagu (mis. pop sunda karaoke) atau tempel link..." class="flex-grow bg-black/80 border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-ktv-pink">
-                        <button id="ytLoadBtn" type="button" class="px-3.5 py-2 rounded-xl bg-ktv-pink hover:bg-rose-600 text-white text-xs font-bold active:scale-95 transition whitespace-nowrap">
-                            🔍 Cari / Putar
-                        </button>
-                    </div>
-
-                    <!-- Shortcut Channel / Video Karaoke Valid & Lagu HP (Full EQ/RTA) -->
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" data-yt-vid="kJQP7kiw5Fk" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-gray-200 transition">💃 Latin / Pop Mix</button>
-                        <button type="button" data-yt-vid="9bZkp7q19f0" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-gray-200 transition">🎤 Party Dance</button>
-                        <button type="button" data-yt-vid="5qap5aO4i9A" class="yt-quick-btn px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-[11px] text-cyan-300 transition">🔊 Bass / Beat Check</button>
-                        <button type="button" id="ytSwitchMirrorBtn" class="px-2.5 py-1 rounded-lg bg-red-600/25 hover:bg-red-600/40 border border-red-500/40 text-[11px] text-red-200 font-semibold transition">▶️ YouTube Langsung</button>
-                        <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] text-emerald-300 font-semibold transition" title="Pilih 1 atau banyak lagu MP3/WAV dari HP agar diproses langsung oleh 10-Band EQ & RTA">
-                            📁 Lagu HP (Full EQ & RTA)
-                            <input id="localMusicInput" type="file" accept="audio/*" multiple class="hidden">
-                        </label>
-                    </div>
-
-                    <!-- Frame Video YouTube Langsung -->
-                    <div id="ytPlayerWrapper" class="relative w-full aspect-video bg-black rounded-xl overflow-hidden border border-gray-800">
-                        <div id="ytApiPlayer" class="w-full h-full"></div>
-                        <div id="ytFallbackOverlay" class="hidden absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-4 text-center space-y-2.5 z-10">
-                            <span class="text-2xl">📺</span>
-                            <p id="ytFallbackTitle" class="text-xs font-bold text-white">Video Ini Tidak Mengizinkan Pemutaran Embed (Error 150)</p>
-                            <p id="ytFallbackDesc" class="text-[11px] text-gray-400 max-w-xs">Pemilik channel video ini mematikan fitur embed. Silakan <b>tempel link video karaoke YouTube lain</b> di kolom atas, atau buka langsung di YouTube:</p>
-                            <div class="flex flex-wrap justify-center gap-2 pt-1">
-                                <button type="button" id="ytOverlayMiniBtn" class="px-3 py-1.5 rounded-lg bg-ktv-pink text-white text-xs font-bold">↗ Buka di YouTube</button>
-                                <button type="button" id="ytOverlayCloseBtn" class="px-3 py-1.5 rounded-lg bg-gray-800 border border-gray-600 text-gray-200 text-xs font-semibold">✕ Tutup Pesan</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Hasil Pencarian Lagu Langsung di Bawah Layar Video Utama -->
-                    <div id="ytSearchResultsBox" class="hidden bg-ktv-panel border border-ktv-pink/40 rounded-xl p-2.5 space-y-2">
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span id="ytSearchResultsTitle" class="font-semibold text-pink-300">Hasil Pencarian Lagu:</span>
-                            <div class="flex items-center gap-2">
-                                <a id="ytSearchMoreLink" href="https://m.youtube.com/results?search_query=pop+sunda+karaoke" target="_blank" rel="noopener noreferrer" class="text-[10px] text-ktv-cyan hover:underline">Lihat Semua di YT ↗</a>
-                                <button type="button" id="ytCloseSearchBtn" class="text-gray-400 hover:text-white px-1.5">✕ Tutup</button>
-                            </div>
-                        </div>
-                        <div id="ytSearchResultsList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
-                    </div>
-
-                    <!-- Info Koneksi RTA & Equalizer untuk YouTube -->
-                    <div class="bg-gray-900/90 border border-cyan-500/30 rounded-xl p-2.5 text-[11px] text-gray-300 space-y-2">
-                        <div class="flex items-start gap-2">
-                            <span class="text-ktv-cyan font-bold">ℹ️</span>
-                            <p class="leading-relaxed">Karena keamanan browser memblokir penyadapan suara langsung dari iframe YouTube, klik <b class="text-amber-300">🔊 Tangkap Audio YT</b> di atas (pilih tab ini + centang <i>Share tab audio</i>), atau gunakan <b class="text-emerald-300">📁 Lagu HP</b> / <b class="text-ktv-cyan">🔌 Line-In / Mic RTA</b> agar 10-Band EQ & 31-Band RTA bergerak penuh.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-end gap-1.5 pt-0.5">
-                            <a id="ytExternalSearchLink" href="https://m.youtube.com/results?search_query=karaoke+dangdut+no+vocal" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-200 font-semibold transition whitespace-nowrap">🔍 Cari di YouTube ↗</a>
-                            <button id="ytPopoutBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold transition whitespace-nowrap">
-                                ↗ Jendela Mini
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Pemutar Audio Lokal + Playlist (Terhubung Penuh ke 10-Band EQ & RTA) -->
-                    <div id="localAudioBox" class="hidden bg-ktv-panel border border-emerald-500/40 rounded-xl p-3 space-y-2">
-                        <div class="flex items-center justify-between text-xs gap-2">
-                            <span id="localTrackName" class="font-semibold text-emerald-300 truncate">Memutar Lagu HP...</span>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" id="prevTrackBtn" class="px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-[10px] text-white">⏮</button>
-                                <button type="button" id="nextTrackBtn" class="px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-[10px] text-white">⏭</button>
-                                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-[10px] font-mono text-emerald-300">EQ + RTA</span>
-                            </div>
-                        </div>
-                        <audio id="localAudioPlayer" controls crossorigin="anonymous" class="w-full h-9"></audio>
-                    </div>
-                </div>
-
-                <!-- Pengaturan Karakter Musik KTV (Key Control, Sub Bass, Stereo Widener) -->
-                <div class="bg-ktv-card border border-ktv-border rounded-2xl p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-bold text-sm text-white">🎚️ KTV Music Enhancer & Key Control</h3>
-                        <button id="resetEnhancerBtn" type="button" class="text-[11px] text-ktv-cyan hover:underline">Reset</button>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <div class="flex justify-between text-xs mb-1">
-                                <span class="text-gray-400">Sub-Bass Horeg Boost</span>
-                                <span id="subBassVal" class="font-mono text-ktv-pink">+6 dB</span>
-                            </div>
-                            <input type="range" id="subBassSlider" min="0" max="18" step="1" value="6" class="w-full h-slider">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-xs mb-1">
-                                <span class="text-gray-400">KTV Key / Tempo Pitch</span>
-                                <span id="musicSpeedVal" class="font-mono text-ktv-cyan">0 (Normal)</span>
-                            </div>
-                            <input type="range" id="musicSpeedSlider" min="-4" max="4" step="1" value="0" class="w-full h-slider">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-xs mb-1">
-                                <span class="text-gray-400">Stereo Widener</span>
-                                <span id="widenerVal" class="font-mono text-ktv-cyan">35%</span>
-                            </div>
-                            <input type="range" id="widenerSlider" min="0" max="1" step="0.05" value="0.35" class="w-full h-slider">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-xs mb-1">
-                                <span class="text-gray-400">Master Output Gain</span>
-                                <span id="masterOutVal" class="font-mono text-emerald-400">100%</span>
-                            </div>
-                            <input type="range" id="masterOutSlider" min="0" max="1.5" step="0.05" value="1" class="w-full h-slider">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- KOLOM KANAN (7 KOLOM): REAL-TIME ANALYZER (RTA) & 10-BAND KTV EQUALIZER -->
-            <div class="lg:col-span-7 space-y-4">
-
-                <!-- 1. REAL-TIME ANALYZER (RTA 31-BAND) -->
-                <div class="bg-ktv-card border border-ktv-border rounded-2xl p-4 glow-cyan space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h2 class="font-bold text-sm text-white flex items-center gap-2">
-                                <span>📊 Real-Time Spectrum Analyzer (RTA)</span>
-                                <span class="px-2 py-0.5 rounded bg-ktv-cyan/15 border border-ktv-cyan/30 text-[10px] font-mono text-ktv-cyan">31-BAND PEAK HOLD</span>
-                            </h2>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" id="rtaModeBars" class="px-2.5 py-1 rounded-lg bg-ktv-cyan/20 border border-ktv-cyan/50 text-[11px] font-semibold text-ktv-cyan">RTA Bars</button>
-                            <button type="button" id="rtaModeWave" class="px-2.5 py-1 rounded-lg bg-gray-800 border border-gray-700 text-[11px] font-semibold text-gray-400">Oscilloscope</button>
-                        </div>
-                    </div>
-
-                    <!-- Layar RTA Canvas -->
-                    <div class="relative h-44 bg-[#07080c] rounded-xl border border-gray-800 overflow-hidden p-2">
-                        <canvas id="rtaCanvas" class="w-full h-full block"></canvas>
-                        <div class="absolute top-2 left-3 text-[10px] font-mono text-gray-500 pointer-events-none">+12 dB</div>
-                        <div class="absolute top-1/2 -translate-y-1/2 left-3 text-[10px] font-mono text-gray-600 pointer-events-none">0 dB</div>
-                        <div class="absolute bottom-2 left-3 text-[10px] font-mono text-gray-500 pointer-events-none">-48 dB</div>
-                    </div>
-
-                    <!-- Skala Frekuensi Bawah RTA -->
-                    <div class="grid grid-cols-10 text-center text-[10px] font-mono text-gray-400 px-1">
-                        <span>31Hz</span>
-                        <span>62Hz</span>
-                        <span>125Hz</span>
-                        <span>250Hz</span>
-                        <span>500Hz</span>
-                        <span>1kHz</span>
-                        <span>2kHz</span>
-                        <span>4kHz</span>
-                        <span>8kHz</span>
-                        <span>16kHz</span>
-                    </div>
-
-                    <!-- Pro Broadcast Stereo VU Meter & Output Telemetry -->
-                    <div class="bg-black/60 border border-gray-800 rounded-xl p-2.5 space-y-1.5">
-                        <div class="flex items-center justify-between text-[10px] font-mono">
-                            <span class="text-gray-400">STEREO MASTER VU METER</span>
-                            <div class="flex items-center gap-3">
-                                <span id="peakDbReadout" class="text-ktv-cyan font-bold">PEAK: -∞ dBFS</span>
-                                <span id="clipIndicator" class="px-1.5 py-0.5 rounded bg-gray-800 text-gray-500 font-bold">SAFE</span>
-                            </div>
-                        </div>
-                        <div class="space-y-1">
-                            <div class="flex items-center gap-2">
-                                <span class="text-[9px] font-mono text-gray-400 w-3">L</span>
-                                <div class="flex-grow h-2 bg-gray-900 rounded-full overflow-hidden p-[1px]">
-                                    <div id="vuBarL" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75"></div>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-[9px] font-mono text-gray-400 w-3">R</span>
-                                <div class="flex-grow h-2 bg-gray-900 rounded-full overflow-hidden p-[1px]">
-                                    <div id="vuBarR" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. FULL 10-BAND KTV GRAPHIC EQUALIZER -->
-                <div class="bg-ktv-card border border-ktv-border rounded-2xl p-4 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h2 class="font-bold text-sm text-white">🎛️ Full 10-Band KTV Graphic Equalizer</h2>
-                            <p class="text-[11px] text-gray-400">Pengaturan frekuensi musik presisi (-12 dB s/d +12 dB)</p>
-                        </div>
-
-                        <!-- Dropdown Preset Musik & Save Custom -->
-                        <div class="flex flex-wrap items-center gap-2">
-                            <select id="musicPresetSelect" aria-label="Preset Equalizer Musik" class="bg-black/80 border border-gray-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-ktv-cyan">
-                                <option value="dj_horeg">🔊 DJ Horeg / Bass Glerr</option>
-                                <option value="ktv_pro">🎤 KTV Karaoke Studio</option>
-                                <option value="ktv_dangdut">💃 KTV Dangdut Koplo</option>
-                                <option value="dj_jedag">🎧 Jedag Jedug / Funkot</option>
-                                <option value="live_concert">🏟️ Live Concert Hall</option>
-                                <option value="acoustic">🎸 Akustik / Santai</option>
-                                <option value="flat">➖ Flat 0dB (Original)</option>
-                            </select>
-                            <button id="saveCustomPresetBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-ktv-cyan/15 hover:bg-ktv-cyan/25 border border-ktv-cyan/40 text-xs text-ktv-cyan font-semibold transition">
-                                💾 Simpan
-                            </button>
-                            <button id="flatEqBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs text-gray-200 font-semibold transition">
-                                Flat 0dB
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 10 Vertical Fader Sliders -->
-                    <div id="eqBandsContainer" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 pt-1"></div>
-
-                    <!-- Status DSP, Subsonic HPF & Limiter -->
-                    <div class="pt-2 border-t border-gray-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div class="flex items-center gap-2 text-gray-400">
-                            <span class="w-2 h-2 rounded-full bg-ktv-cyan"></span>
-                            <span>Sumber DSP: <strong id="activeSourceLabel" class="text-white">Siap (Muat MP3 HP atau Aktifkan Line-In)</strong></span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-4">
-                            <label class="flex items-center gap-1.5 cursor-pointer text-gray-300" title="Potong frekuensi gemuruh di bawah 30Hz agar speaker tidak sember">
-                                <input type="checkbox" id="hpfToggle" checked class="accent-ktv-pink">
-                                <span>30Hz Subsonic HPF</span>
-                            </label>
-                            <label class="flex items-center gap-1.5 cursor-pointer text-gray-300">
-                                <input type="checkbox" id="limiterToggle" checked class="accent-ktv-cyan">
-                                <span>Anti-Clip Limiter</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. REKOMENDASI SETTING MIXER ANALOG OTOMATIS PER PRESET -->
-                <div class="bg-ktv-card border border-amber-500/30 rounded-2xl p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <h3 class="font-bold text-sm text-white">🎚️ Rekomendasi Setting Mixer Analog</h3>
-                            <span id="mixerPresetBadge" class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[10px] font-mono font-bold text-amber-300">DJ HOREG / BASS GLERR</span>
-                        </div>
-                        <span class="text-[10px] text-gray-400">Otomatis menyesuaikan preset EQ</span>
-                    </div>
-
-                    <p id="mixerGuideNote" class="text-[11px] text-gray-300 leading-relaxed">
-                        Fokus sub-bass dalam & treble renyah. Pastikan indikator PEAK mixer tidak menyala merah saat bass drop.
-                    </p>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <!-- Channel Musik (Line In) -->
-                        <div class="bg-black/50 border border-gray-800 rounded-xl p-3 space-y-2.5">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-xs font-bold text-ktv-cyan">🎵 Channel Musik (Line In)</span>
-                                <span id="mixMusicFader" class="text-[10px] font-mono px-2 py-0.5 rounded bg-ktv-cyan/15 text-ktv-cyan">Fader: 0 dB (Unity)</span>
-                            </div>
-                            <div id="mixerMusicKnobs" class="grid grid-cols-6 gap-1 text-center"></div>
-                        </div>
-
-                        <!-- Channel Vokal / Mic -->
-                        <div class="bg-black/50 border border-gray-800 rounded-xl p-3 space-y-2.5">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-xs font-bold text-ktv-pink">🎤 Channel Mic / Vokal</span>
-                                <span id="mixVocalFader" class="text-[10px] font-mono px-2 py-0.5 rounded bg-ktv-pink/15 text-ktv-pink">Fader: +3 dB (MC)</span>
-                            </div>
-                            <div id="mixerVocalKnobs" class="grid grid-cols-6 gap-1 text-center"></div>
-                        </div>
-
-                        <!-- Master Output & Phones/Monitor -->
-                        <div class="bg-black/50 border border-gray-800 rounded-xl p-3 space-y-2.5">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-xs font-bold text-emerald-400">🔊 Master Out & Monitor</span>
-                                <span id="mixMasterFader" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Main L/R: 0 dB</span>
-                            </div>
-                            <div id="mixerMasterKnobs" class="grid grid-cols-5 gap-1 text-center"></div>
-                        </div>
-
-                        <!-- DSP Efek Internal Mixer -->
-                        <div class="bg-black/50 border border-gray-800 rounded-xl p-3 space-y-2.5">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-xs font-bold text-amber-300">✨ DSP Efek Mixer (99/24-Bit)</span>
-                                <span id="mixDspProgram" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">PROG: 05 (Hall)</span>
-                            </div>
-                            <div id="mixerDspKnobs" class="grid grid-cols-5 gap-1 text-center"></div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </main>
-
-    <!-- Footer -->
-    <footer class="border-t border-ktv-border bg-ktv-card/60 py-3 px-4 text-center text-[11px] text-gray-500">
-        KTV & DJ Music Audio Studio • 10-Band Graphic Equalizer + 31-Band Real-Time Analyzer (RTA)
-    </footer>
-
     <script>
-        (function() {
-            'use strict';
+        /**
+         * ============================================================================
+         * GG AUDIO MIXER STREAM 6 (99 DSP) — ENGINE AUTO-LOCK PRO MASTERING
+         * ============================================================================
+         */
 
-            const $ = (id) => document.getElementById(id);
+        let audioCtx = null;
+        let analyser = null;
+        let micStream = null;
+        let micSource = null;
+        let isAnalyzing = false;
+        let isSimulating = false;
+        let isLocked = false;
+        let simInterval = null;
+        let calibTimerInterval = null;
+        let currentGenre = 'dangdut';
+        let animationFrameId = null;
 
-            let toastTimer = null;
-            function showToast(msg) {
-                const banner = $('toastBanner');
-                const text = $('toastMessage');
-                if (!banner || !text) return;
-                text.textContent = msg;
-                banner.classList.remove('hidden');
-                if (toastTimer) clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => {
-                    banner.classList.add('hidden');
-                }, 3200);
+        const CALIBRATION_DURATION_MS = 120000; // 2 Menit (120 Detik) auto-calibration & auto-lock
+        let calibStartTime = 0;
+
+        let sampleHistory = { low: [], mid: [], high: [], vu: [] };
+        let lastSnapshot = null;
+
+        // Kurva Target Standar Mixing & Mastering Audio Profesional per Genre
+        const genreProfiles = {
+            dangdut: {
+                name: 'DANGDUT KOPLO / KLASIK',
+                lowTarget: 158,   // Sub-bass & tendangan kendang padat
+                midTarget: 116,   // Pembersihan area boxy agar vokal tidak mendem
+                highTarget: 134,  // Kejernihan cengkok & simbal
+                idealFxClock: '01:30',
+                idealFxAngle: 45,
+                dspCode: '92',
+                dspLabel: '#92 MULTI 2',
+                idealFxNote: '92 (Multi 2: Kombinasi Reverb + Delay Dangdut)',
+                baseGeq: [4, 2, -3, 0, 2, 4, 3]
+            },
+            pop: {
+                name: 'POP / BALLAD STUDIO',
+                lowTarget: 134,
+                midTarget: 124,
+                highTarget: 132,
+                idealFxClock: '01:00',
+                idealFxAngle: 30,
+                dspCode: '04',
+                dspLabel: '#04 HALL',
+                idealFxNote: '04 (Hall Reverb Hangat & Luas)',
+                baseGeq: [2, 1, -2, 0, 2, 3, 2]
+            },
+            akustik: {
+                name: 'ORGAN TUNGGAL / LIVE',
+                lowTarget: 142,
+                midTarget: 128,
+                highTarget: 126,
+                idealFxClock: '12:30',
+                idealFxAngle: 15,
+                dspCode: '22',
+                dspLabel: '#22 PLATE',
+                idealFxNote: '22 (Plate Vocal Jelas & Intim)',
+                baseGeq: [3, 1, -2, 1, 2, 2, 1]
             }
+        };
 
-            const EQ_BANDS = [
-                { freq: 31, label: '31Hz', isBass: true },
-                { freq: 62, label: '62Hz', isBass: true },
-                { freq: 125, label: '125Hz', isBass: true },
-                { freq: 250, label: '250Hz', isBass: false },
-                { freq: 500, label: '500Hz', isBass: false },
-                { freq: 1000, label: '1kHz', isBass: false },
-                { freq: 2000, label: '2kHz', isBass: false },
-                { freq: 4000, label: '4kHz', isBass: false },
-                { freq: 8000, label: '8kHz', isBass: false },
-                { freq: 16000, label: '16kHz', isBass: false }
+        // Render 5 Strip Channel Vertikal Persis GG Audio Mixer Stream 6 (CH 1, 2, 3, 4, 5/6)
+        function renderChannelStrips() {
+            const container = document.getElementById('channelStripsContainer');
+            const channels = [
+                { num: '1', role: 'MIC 1', isMusic: false },
+                { num: '2', role: 'MIC 2', isMusic: false },
+                { num: '3', role: 'LINE 3', isMusic: false },
+                { num: '4', role: 'LINE 4', isMusic: false },
+                { num: '5/6', role: 'YT/USB', isMusic: true }
             ];
 
-            const MUSIC_PRESETS = {
-                dj_horeg: {
-                    bands: [12, 10, 6, 1, -2, -1, 2, 5, 7, 8],
-                    subBass: 12,
-                    widener: 0.45,
-                    mixer: {
-                        note: 'Fokus sub-bass dalam & treble renyah. Pastikan indikator PEAK mixer tidak menyala merah saat bass drop.',
-                        musicFader: '0 dB (Unity)',
-                        vocalFader: '+3 dB (MC/Host)',
-                        masterFader: 'Main L/R: 0 dB',
-                        dspProgram: 'PROG: 12 (Short Echo)',
-                        music: [
-                            { label: 'GAIN', clock: 'Jam 11', deg: -30, tone: 'amber' },
-                            { label: 'HIGH', clock: 'Jam 2', deg: 60, tone: 'cyan' },
-                            { label: 'MID', clock: 'Jam 11', deg: -30, tone: 'cyan' },
-                            { label: 'LOW', clock: 'Jam 2', deg: 60, tone: 'pink' },
-                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
-                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
-                        ],
-                        vocal: [
-                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
-                            { label: 'COMP', clock: 'Jam 11', deg: -30, tone: 'emerald' },
-                            { label: 'HIGH', clock: 'Jam 2', deg: 60, tone: 'pink' },
-                            { label: 'MID', clock: 'Jam 1', deg: 30, tone: 'pink' },
-                            { label: 'LOW', clock: 'Jam 10', deg: -60, tone: 'cyan' },
-                            { label: 'FX/AUX', clock: 'Jam 11', deg: -30, tone: 'amber' }
-                        ],
-                        master: [
-                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'AUX SEND', clock: 'Jam 1', deg: 30, tone: 'amber' },
-                            { label: 'PHONES', clock: 'Jam 1', deg: 30, tone: 'cyan' },
-                            { label: 'REC/LIVE', clock: 'Jam 12', deg: 0, tone: 'cyan' }
-                        ],
-                        dsp: [
-                            { label: 'FX LEVEL', clock: 'Jam 12', deg: 0, tone: 'amber' },
-                            { label: 'PARAM 1', clock: 'Jam 10', deg: -60, tone: 'cyan' },
-                            { label: 'REPEAT', clock: 'Jam 10', deg: -60, tone: 'cyan' },
-                            { label: 'FX RETURN', clock: 'Jam 11', deg: -30, tone: 'pink' },
-                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
-                        ]
-                    }
-                },
-                ktv_pro: {
-                    bands: [5, 4, 2, 0, -1, 1, 3, 4, 5, 5],
-                    subBass: 5,
-                    widener: 0.40,
-                    mixer: {
-                        note: 'Mid musik sedikit dikurangi agar suara penyanyi berdiri jelas di depan tanpa perlu berteriak.',
-                        musicFader: '-3 dB',
-                        vocalFader: '+2 dB',
-                        masterFader: 'Main L/R: 0 dB',
-                        dspProgram: 'PROG: 04 (KTV Hall)',
-                        music: [
-                            { label: 'GAIN', clock: 'Jam 11', deg: -30, tone: 'amber' },
-                            { label: 'HIGH', clock: 'Jam 1', deg: 30, tone: 'cyan' },
-                            { label: 'MID', clock: 'Jam 10', deg: -60, tone: 'cyan' },
-                            { label: 'LOW', clock: 'Jam 1', deg: 30, tone: 'pink' },
-                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
-                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
-                        ],
-                        vocal: [
-                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
-                            { label: 'COMP', clock: 'Jam 12', deg: 0, tone: 'emerald' },
-                            { label: 'HIGH', clock: 'Jam 2', deg: 60, tone: 'pink' },
-                            { label: 'MID', clock: 'Jam 1', deg: 30, tone: 'pink' },
-                            { label: 'LOW', clock: 'Jam 11', deg: -30, tone: 'cyan' },
-                            { label: 'FX/AUX', clock: 'Jam 1', deg: 30, tone: 'amber' }
-                        ],
-                        master: [
-                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'AUX SEND', clock: 'Jam 1', deg: 30, tone: 'amber' },
-                            { label: 'PHONES', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
-                            { label: 'REC/LIVE', clock: 'Jam 12:30', deg: 15, tone: 'cyan' }
-                        ],
-                        dsp: [
-                            { label: 'FX LEVEL', clock: 'Jam 1', deg: 30, tone: 'amber' },
-                            { label: 'PARAM 1', clock: 'Jam 1', deg: 30, tone: 'cyan' },
-                            { label: 'REPEAT', clock: 'Jam 12', deg: 0, tone: 'cyan' },
-                            { label: 'FX RETURN', clock: 'Jam 1', deg: 30, tone: 'pink' },
-                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
-                        ]
-                    }
-                },
-                ktv_dangdut: {
-                    bands: [9, 8, 5, 2, 1, 3, 4, 5, 6, 5],
-                    subBass: 9,
-                    widener: 0.35,
-                    mixer: {
-                        note: 'Menonjolkan ketukan kendang/ketipung & kejernihan cengkok vokal dengan perpaduan Reverb + Delay.',
-                        musicFader: '-2 dB',
-                        vocalFader: '+2 dB',
-                        masterFader: 'Main L/R: 0 dB',
-                        dspProgram: 'PROG: 18 (Reverb+Delay)',
-                        music: [
-                            { label: 'GAIN', clock: 'Jam 11', deg: -30, tone: 'amber' },
-                            { label: 'HIGH', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
-                            { label: 'MID', clock: 'Jam 12', deg: 0, tone: 'cyan' },
-                            { label: 'LOW', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
-                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
-                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
-                        ],
-                        vocal: [
-                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
-                            { label: 'COMP', clock: 'Jam 12:30', deg: 15, tone: 'emerald' },
-                            { label: 'HIGH', clock: 'Jam 2', deg: 60, tone: 'pink' },
-                            { label: 'MID', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
-                            { label: 'LOW', clock: 'Jam 10:30', deg: -45, tone: 'cyan' },
-                            { label: 'FX/AUX', clock: 'Jam 1:30', deg: 45, tone: 'amber' }
-                        ],
-                        master: [
-                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'AUX SEND', clock: 'Jam 1:30', deg: 45, tone: 'amber' },
-                            { label: 'PHONES', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
-                            { label: 'REC/LIVE', clock: 'Jam 12:30', deg: 15, tone: 'cyan' }
-                        ],
-                        dsp: [
-                            { label: 'FX LEVEL', clock: 'Jam 1:30', deg: 45, tone: 'amber' },
-                            { label: 'PARAM 1', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
-                            { label: 'REPEAT', clock: 'Jam 12:30', deg: 15, tone: 'cyan' },
-                            { label: 'FX RETURN', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
-                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
-                        ]
-                    }
-                },
-                dj_jedag: {
-                    bands: [10, 9, 4, -2, 0, 2, 4, 6, 7, 7],
-                    subBass: 10,
-                    widener: 0.50,
-                    mixer: {
-                        note: 'Punch bass rapat di 60-120Hz dengan high tajam khas musik remix/funkot.',
-                        musicFader: '0 dB',
-                        vocalFader: '+2 dB',
-                        masterFader: 'Main L/R: 0 dB',
-                        dspProgram: 'PROG: 10 (PingPong Delay)',
-                        music: [
-                            { label: 'GAIN', clock: 'Jam 11', deg: -30, tone: 'amber' },
-                            { label: 'HIGH', clock: 'Jam 2:30', deg: 75, tone: 'cyan' },
-                            { label: 'MID', clock: 'Jam 11', deg: -30, tone: 'cyan' },
-                            { label: 'LOW', clock: 'Jam 2', deg: 60, tone: 'pink' },
-                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
-                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
-                        ],
-                        vocal: [
-                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
-                            { label: 'COMP', clock: 'Jam 1', deg: 30, tone: 'emerald' },
-                            { label: 'HIGH', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
-                            { label: 'MID', clock: 'Jam 1', deg: 30, tone: 'pink' },
-                            { label: 'LOW', clock: 'Jam 10', deg: -60, tone: 'cyan' },
-                            { label: 'FX/AUX', clock: 'Jam 11', deg: -30, tone: 'amber' }
-                        ],
-                        master: [
-                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'AUX SEND', clock: 'Jam 12', deg: 0, tone: 'amber' },
-                            { label: 'PHONES', clock: 'Jam 1', deg: 30, tone: 'cyan' },
-                            { label: 'REC/LIVE', clock: 'Jam 12', deg: 0, tone: 'cyan' }
-                        ],
-                        dsp: [
-                            { label: 'FX LEVEL', clock: 'Jam 11:30', deg: -15, tone: 'amber' },
-                            { label: 'PARAM 1', clock: 'Jam 11', deg: -30, tone: 'cyan' },
-                            { label: 'REPEAT', clock: 'Jam 11', deg: -30, tone: 'cyan' },
-                            { label: 'FX RETURN', clock: 'Jam 11', deg: -30, tone: 'pink' },
-                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
-                        ]
-                    }
-                },
-                live_concert: {
-                    bands: [6, 5, 3, 1, 0, 1, 3, 4, 6, 6],
-                    subBass: 6,
-                    widener: 0.60,
-                    mixer: {
-                        note: 'Nuansa panggung megah & stereo lebar; kurangi sedikit low mic agar tidak bergema.',
-                        musicFader: '-2 dB',
-                        vocalFader: '+2 dB',
-                        masterFader: 'Main L/R: 0 dB',
-                        dspProgram: 'PROG: 06 (Arena Hall)',
-                        music: [
-                            { label: 'GAIN', clock: 'Jam 11:30', deg: -15, tone: 'amber' },
-                            { label: 'HIGH', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
-                            { label: 'MID', clock: 'Jam 12', deg: 0, tone: 'cyan' },
-                            { label: 'LOW', clock: 'Jam 1', deg: 30, tone: 'pink' },
-                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
-                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
-                        ],
-                        vocal: [
-                            { label: 'GAIN', clock: 'Jam 1', deg: 30, tone: 'amber' },
-                            { label: 'COMP', clock: 'Jam 12', deg: 0, tone: 'emerald' },
-                            { label: 'HIGH', clock: 'Jam 2', deg: 60, tone: 'pink' },
-                            { label: 'MID', clock: 'Jam 12:30', deg: 15, tone: 'pink' },
-                            { label: 'LOW', clock: 'Jam 10', deg: -60, tone: 'cyan' },
-                            { label: 'FX/AUX', clock: 'Jam 2', deg: 60, tone: 'amber' }
-                        ],
-                        master: [
-                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'AUX SEND', clock: 'Jam 1:30', deg: 45, tone: 'amber' },
-                            { label: 'PHONES', clock: 'Jam 1:30', deg: 45, tone: 'cyan' },
-                            { label: 'REC/LIVE', clock: 'Jam 12:30', deg: 15, tone: 'cyan' }
-                        ],
-                        dsp: [
-                            { label: 'FX LEVEL', clock: 'Jam 1:30', deg: 45, tone: 'amber' },
-                            { label: 'PARAM 1', clock: 'Jam 2', deg: 60, tone: 'cyan' },
-                            { label: 'REPEAT', clock: 'Jam 1', deg: 30, tone: 'cyan' },
-                            { label: 'FX RETURN', clock: 'Jam 1:30', deg: 45, tone: 'pink' },
-                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
-                        ]
-                    }
-                },
-                acoustic: {
-                    bands: [3, 2, 1, 1, 0, 1, 2, 3, 4, 3],
-                    subBass: 2,
-                    widener: 0.25,
-                    mixer: {
-                        note: 'Natural & hangat untuk petikan gitar/piano dan obrolan santai.',
-                        musicFader: '-3 dB',
-                        vocalFader: '+1 dB',
-                        masterFader: 'Main L/R: 0 dB',
-                        dspProgram: 'PROG: 02 (Warm Room)',
-                        music: [
-                            { label: 'GAIN', clock: 'Jam 12', deg: 0, tone: 'amber' },
-                            { label: 'HIGH', clock: 'Jam 1', deg: 30, tone: 'cyan' },
-                            { label: 'MID', clock: 'Jam 12', deg: 0, tone: 'cyan' },
-                            { label: 'LOW', clock: 'Jam 12:30', deg: 15, tone: 'pink' },
-                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
-                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
-                        ],
-                        vocal: [
-                            { label: 'GAIN', clock: 'Jam 12:30', deg: 15, tone: 'amber' },
-                            { label: 'COMP', clock: 'Jam 10:30', deg: -45, tone: 'emerald' },
-                            { label: 'HIGH', clock: 'Jam 1', deg: 30, tone: 'pink' },
-                            { label: 'MID', clock: 'Jam 12:30', deg: 15, tone: 'pink' },
-                            { label: 'LOW', clock: 'Jam 11', deg: -30, tone: 'cyan' },
-                            { label: 'FX/AUX', clock: 'Jam 11:30', deg: -15, tone: 'amber' }
-                        ],
-                        master: [
-                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'AUX SEND', clock: 'Jam 12', deg: 0, tone: 'amber' },
-                            { label: 'PHONES', clock: 'Jam 1', deg: 30, tone: 'cyan' },
-                            { label: 'REC/LIVE', clock: 'Jam 12', deg: 0, tone: 'cyan' }
-                        ],
-                        dsp: [
-                            { label: 'FX LEVEL', clock: 'Jam 11', deg: -30, tone: 'amber' },
-                            { label: 'PARAM 1', clock: 'Jam 11', deg: -30, tone: 'cyan' },
-                            { label: 'REPEAT', clock: 'Jam 10', deg: -60, tone: 'cyan' },
-                            { label: 'FX RETURN', clock: 'Jam 11', deg: -30, tone: 'pink' },
-                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
-                        ]
-                    }
-                },
-                flat: {
-                    bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                    subBass: 0,
-                    widener: 0.0,
-                    mixer: {
-                        note: 'Semua knop EQ mixer di posisi netral (Jam 12 / 0 dB) untuk kalibrasi awal.',
-                        musicFader: '0 dB',
-                        vocalFader: '0 dB',
-                        masterFader: 'Main L/R: 0 dB',
-                        dspProgram: 'PROG: 00 (Bypass/Off)',
-                        music: [
-                            { label: 'GAIN', clock: 'Jam 12', deg: 0, tone: 'amber' },
-                            { label: 'HIGH', clock: 'Jam 12', deg: 0, tone: 'cyan' },
-                            { label: 'MID', clock: 'Jam 12', deg: 0, tone: 'cyan' },
-                            { label: 'LOW', clock: 'Jam 12', deg: 0, tone: 'pink' },
-                            { label: 'FX/AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' },
-                            { label: 'PAN', clock: 'Center', deg: 0, tone: 'cyan' }
-                        ],
-                        vocal: [
-                            { label: 'GAIN', clock: 'Jam 12', deg: 0, tone: 'amber' },
-                            { label: 'COMP', clock: '0 (Mati)', deg: -135, tone: 'emerald' },
-                            { label: 'HIGH', clock: 'Jam 12', deg: 0, tone: 'pink' },
-                            { label: 'MID', clock: 'Jam 12', deg: 0, tone: 'pink' },
-                            { label: 'LOW', clock: 'Jam 12', deg: 0, tone: 'cyan' },
-                            { label: 'FX/AUX', clock: 'Jam 12', deg: 0, tone: 'amber' }
-                        ],
-                        master: [
-                            { label: 'MAIN L', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'MAIN R', clock: '0 dB', deg: 0, tone: 'pink' },
-                            { label: 'AUX SEND', clock: 'Jam 12', deg: 0, tone: 'amber' },
-                            { label: 'PHONES', clock: 'Jam 12', deg: 0, tone: 'cyan' },
-                            { label: 'REC/LIVE', clock: 'Jam 12', deg: 0, tone: 'cyan' }
-                        ],
-                        dsp: [
-                            { label: 'FX LEVEL', clock: '0 (Mati)', deg: -135, tone: 'amber' },
-                            { label: 'PARAM 1', clock: 'Jam 12', deg: 0, tone: 'cyan' },
-                            { label: 'REPEAT', clock: 'Jam 12', deg: 0, tone: 'cyan' },
-                            { label: 'FX RETURN', clock: '0 (Mati)', deg: -135, tone: 'pink' },
-                            { label: 'FX TO AUX', clock: '0 (Mati)', deg: -135, tone: 'amber' }
-                        ]
-                    }
-                }
-            };
+            container.innerHTML = channels.map((ch, idx) => {
+                const fxAngle = ch.isMusic ? -135 : 45;
+                const fxClock = ch.isMusic ? 'OFF (∞)' : '01:30';
+                const levelAngle = ch.isMusic ? 30 : 20;
 
-            let audioCtx = null;
-            let eqFilters = [];
-            let subsonicHpfFilter = null;
-            let subBassFilter = null;
-            let splitterNode = null;
-            let mergerNode = null;
-            let widenerDelay = null;
-            let widenerGain = null;
-            let limiterNode = null;
-            let masterGainNode = null;
-            let analyserNode = null;
-            let analyserL = null;
-            let analyserR = null;
-            let vuSplitter = null;
-            let mediaElementSource = null;
-            let lineInStream = null;
-            let lineInSource = null;
-            let isLineInActive = false;
-            let tabCaptureStream = null;
-            let tabCaptureSource = null;
-            let isTabCaptureActive = false;
-            let rtaMode = 'bars';
-            let peakHoldArray = new Float32Array(32);
-
-            function renderMixerKnobList(containerId, knobs) {
-                const el = $(containerId);
-                if (!el || !knobs) return;
-                el.innerHTML = knobs.map(k => `
-                    <div class="flex flex-col items-center gap-1">
-                        <span class="text-[9px] font-bold text-gray-400">${k.label}</span>
-                        <div class="mixer-knob ${k.tone || 'cyan'}" style="--knob-deg: ${k.deg}deg"></div>
-                        <span class="text-[9px] font-mono text-gray-200 leading-tight">${k.clock}</span>
+                return `
+                <div class="flex flex-col items-center justify-between py-1.5 px-1 ${idx < 4 ? 'border-r border-orange-600/50' : ''} bg-[#16181c]">
+                    <!-- 1. GAIN (Kenop Merah) -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-[6.5px] font-bold text-zinc-400">GAIN</span>
+                        <div class="w-8 h-8">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                <g id="knobGain_${idx}" class="knob-pointer" style="transform: rotate(-20deg);">
+                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#ef4444" stroke-width="5"/>
+                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                </g>
+                            </svg>
+                        </div>
                     </div>
-                `).join('');
-            }
 
-            function updateMixerGuide(presetKey, displayName) {
-                const cfg = MUSIC_PRESETS[presetKey] || MUSIC_PRESETS.flat;
-                const mix = cfg.mixer || MUSIC_PRESETS.flat.mixer;
-                if ($('mixerPresetBadge')) $('mixerPresetBadge').textContent = displayName.replace(/^[^\w\s]+\s*/, '').toUpperCase();
-                if ($('mixerGuideNote')) $('mixerGuideNote').textContent = mix.note;
-                if ($('mixMusicFader')) $('mixMusicFader').textContent = 'Fader: ' + mix.musicFader;
-                if ($('mixVocalFader')) $('mixVocalFader').textContent = 'Fader: ' + mix.vocalFader;
-                if ($('mixMasterFader')) $('mixMasterFader').textContent = mix.masterFader || 'Main L/R: 0 dB';
-                if ($('mixDspProgram')) $('mixDspProgram').textContent = mix.dspProgram || 'PROG: 05 (Hall)';
-                renderMixerKnobList('mixerMusicKnobs', mix.music);
-                renderMixerKnobList('mixerVocalKnobs', mix.vocal);
-                renderMixerKnobList('mixerMasterKnobs', mix.master);
-                renderMixerKnobList('mixerDspKnobs', mix.dsp);
-            }
-
-            function buildEqFaders() {
-                const container = $('eqBandsContainer');
-                if (!container) return;
-                container.innerHTML = '';
-
-                EQ_BANDS.forEach((band, idx) => {
-                    const col = document.createElement('div');
-                    col.className = 'flex flex-col items-center justify-between bg-black/40 border border-gray-800/80 rounded-xl py-2 px-1';
-                    col.innerHTML = `
-                        <span id="eqVal_${idx}" class="text-[10px] font-mono font-bold ${band.isBass ? 'text-ktv-pink' : 'text-ktv-cyan'}">0dB</span>
-                        <div class="eq-slider-wrap">
-                            <input type="range" id="eqBand_${idx}" data-idx="${idx}" min="-12" max="12" step="0.5" value="0" class="v-eq ${band.isBass ? 'bass-band' : ''}">
+                    <!-- 2. EQ HI (Kenop Oranye) -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-[6.5px] font-bold text-zinc-400">HI</span>
+                        <div id="wrapHi_${idx}" class="w-8 h-8 rounded-full transition-all">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                <g id="knobHi_${idx}" class="knob-pointer" style="transform: rotate(0deg);">
+                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#f97316" stroke-width="5"/>
+                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                </g>
+                            </svg>
                         </div>
-                        <span class="text-[10px] font-mono text-gray-400">${band.label}</span>
-                    `;
-                    container.appendChild(col);
-                });
+                        <span id="clockHi_${idx}" class="text-[6.5px] mono text-zinc-400">12:00</span>
+                    </div>
 
-                EQ_BANDS.forEach((_, idx) => {
-                    const slider = $('eqBand_' + idx);
-                    if (!slider) return;
-                    slider.addEventListener('input', (e) => {
-                        const val = parseFloat(e.target.value) || 0;
-                        const labelEl = $('eqVal_' + idx);
-                        if (labelEl) labelEl.textContent = (val > 0 ? '+' : '') + val + 'dB';
-                        if (eqFilters[idx]) {
-                            eqFilters[idx].gain.value = val;
-                        }
-                    });
-                });
-            }
-
-            function ensureAudioEngine() {
-                if (audioCtx) {
-                    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-                    return audioCtx;
-                }
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) {
-                    showToast('Web Audio API tidak didukung di browser ini.');
-                    return null;
-                }
-
-                audioCtx = new AudioContextClass({ latencyHint: 'interactive' });
-
-                subsonicHpfFilter = audioCtx.createBiquadFilter();
-                subsonicHpfFilter.type = 'highpass';
-                subsonicHpfFilter.frequency.value = $('hpfToggle') && $('hpfToggle').checked ? 30 : 5;
-                subsonicHpfFilter.Q.value = 0.707;
-
-                subBassFilter = audioCtx.createBiquadFilter();
-                subBassFilter.type = 'lowshelf';
-                subBassFilter.frequency.value = 65;
-                subBassFilter.gain.value = parseFloat($('subBassSlider').value) || 0;
-
-                eqFilters = EQ_BANDS.map((band, idx) => {
-                    const filter = audioCtx.createBiquadFilter();
-                    filter.type = idx === 0 ? 'lowshelf' : (idx === EQ_BANDS.length - 1 ? 'highshelf' : 'peaking');
-                    filter.frequency.value = band.freq;
-                    filter.Q.value = 1.4;
-                    const slider = $('eqBand_' + idx);
-                    filter.gain.value = slider ? (parseFloat(slider.value) || 0) : 0;
-                    return filter;
-                });
-
-                splitterNode = audioCtx.createChannelSplitter(2);
-                mergerNode = audioCtx.createChannelMerger(2);
-                widenerDelay = audioCtx.createDelay(0.1);
-                widenerDelay.delayTime.value = 0.014;
-                widenerGain = audioCtx.createGain();
-                widenerGain.gain.value = parseFloat($('widenerSlider').value) || 0.35;
-
-                limiterNode = audioCtx.createDynamicsCompressor();
-                limiterNode.threshold.value = -2.0;
-                limiterNode.knee.value = 3.0;
-                limiterNode.ratio.value = 16.0;
-                limiterNode.attack.value = 0.002;
-                limiterNode.release.value = 0.15;
-
-                masterGainNode = audioCtx.createGain();
-                masterGainNode.gain.value = parseFloat($('masterOutSlider').value) || 1.0;
-
-                analyserNode = audioCtx.createAnalyser();
-                analyserNode.fftSize = 2048;
-                analyserNode.smoothingTimeConstant = 0.82;
-
-                vuSplitter = audioCtx.createChannelSplitter(2);
-                analyserL = audioCtx.createAnalyser();
-                analyserR = audioCtx.createAnalyser();
-                analyserL.fftSize = 512;
-                analyserR.fftSize = 512;
-
-                subsonicHpfFilter.connect(subBassFilter);
-                subBassFilter.connect(eqFilters[0]);
-                for (let i = 0; i < eqFilters.length - 1; i++) {
-                    eqFilters[i].connect(eqFilters[i + 1]);
-                }
-
-                const lastEq = eqFilters[eqFilters.length - 1];
-                lastEq.connect(splitterNode);
-
-                splitterNode.connect(mergerNode, 0, 0);
-                splitterNode.connect(mergerNode, 1, 1);
-
-                splitterNode.connect(widenerDelay, 0);
-                widenerDelay.connect(widenerGain);
-                widenerGain.connect(mergerNode, 0, 1);
-
-                mergerNode.connect(limiterNode);
-                limiterNode.connect(analyserNode);
-                analyserNode.connect(masterGainNode);
-                masterGainNode.connect(vuSplitter);
-                vuSplitter.connect(analyserL, 0);
-                vuSplitter.connect(analyserR, 1);
-                masterGainNode.connect(audioCtx.destination);
-
-                updateStatusBadge(true);
-                startRtaLoop();
-                return audioCtx;
-            }
-
-            function updateStatusBadge(active) {
-                const dot = $('statusDot');
-                const text = $('statusText');
-                if (dot) {
-                    dot.classList.toggle('bg-gray-500', !active);
-                    dot.classList.toggle('bg-emerald-400', active);
-                    dot.classList.toggle('animate-pulse', active);
-                }
-                if (text) {
-                    text.textContent = active ? 'DSP ENGINE ACTIVE' : 'DSP Standby';
-                    text.classList.toggle('text-emerald-400', active);
-                }
-            }
-
-            function applyMusicPreset(presetKey) {
-                const cfg = MUSIC_PRESETS[presetKey];
-                if (!cfg) return;
-
-                cfg.bands.forEach((gainVal, idx) => {
-                    const slider = $('eqBand_' + idx);
-                    if (slider) {
-                        slider.value = gainVal;
-                        slider.dispatchEvent(new Event('input'));
-                    }
-                });
-
-                if ($('subBassSlider')) {
-                    $('subBassSlider').value = cfg.subBass;
-                    $('subBassSlider').dispatchEvent(new Event('input'));
-                }
-                if ($('widenerSlider')) {
-                    $('widenerSlider').value = cfg.widener;
-                    $('widenerSlider').dispatchEvent(new Event('input'));
-                }
-
-                const sel = $('musicPresetSelect');
-                const name = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : presetKey;
-                updateMixerGuide(presetKey, name);
-                showToast('Preset EQ & Setting Mixer: ' + name);
-            }
-
-            let currentYtVideoId = 'kJQP7kiw5Fk';
-            let ytApiPlayer = null;
-            let ytApiReady = false;
-            let ytDirectDomainMode = 0;
-            const YT_DIRECT_DOMAINS = [
-                { name: 'YouTube Langsung', host: 'https://www.youtube.com' },
-                { name: 'YouTube No-Cookie', host: 'https://www.youtube-nocookie.com' }
-            ];
-
-            function extractYouTubeId(input) {
-                if (!input) return null;
-                const clean = input.trim();
-                if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
-                const match = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-                return match ? match[1] : null;
-            }
-
-            function showYtFallback(reasonText, descText) {
-                const overlay = $('ytFallbackOverlay');
-                const title = $('ytFallbackTitle');
-                const desc = $('ytFallbackDesc');
-                if (title && reasonText) title.textContent = reasonText;
-                if (desc && descText) desc.innerHTML = descText;
-                if (overlay) overlay.classList.remove('hidden');
-            }
-
-            function hideYtFallback() {
-                const overlay = $('ytFallbackOverlay');
-                if (overlay) overlay.classList.add('hidden');
-            }
-
-            function createOrLoadYtPlayer(videoId) {
-                currentYtVideoId = videoId;
-                hideYtFallback();
-
-                if (ytApiReady && window.YT && window.YT.Player) {
-                    if (ytApiPlayer && typeof ytApiPlayer.loadVideoById === 'function') {
-                        try {
-                            ytApiPlayer.loadVideoById(videoId);
-                            return;
-                        } catch (e) {}
-                    }
-
-                    const playerVars = {
-                        autoplay: 1,
-                        rel: 0,
-                        playsinline: 1,
-                        modestbranding: 1
-                    };
-                    if (window.location && /^https?:/.test(window.location.protocol) && window.location.origin && window.location.origin !== 'null') {
-                        playerVars.origin = window.location.origin;
-                    }
-
-                    ytApiPlayer = new window.YT.Player('ytApiPlayer', {
-                        videoId: videoId,
-                        host: YT_DIRECT_DOMAINS[ytDirectDomainMode].host,
-                        playerVars: playerVars,
-                        events: {
-                            onReady: function(ev) {
-                                hideYtFallback();
-                                try { ev.target.playVideo(); } catch (e) {}
-                            },
-                            onStateChange: function(ev) {
-                                if (ev && (ev.data === 1 || ev.data === 3)) {
-                                    hideYtFallback();
-                                }
-                            },
-                            onError: function(ev) {
-                                const code = ev ? ev.data : 150;
-                                if (code === 153) {
-                                    showYtFallback(
-                                        'Pemutar YouTube Diblokir Lingkungan Pratinjau (Error 153)',
-                                        'Buka aplikasi lewat <b>GitHub Pages (HTTPS)</b> agar YouTube berjalan penuh, atau buka di jendela baru:'
-                                    );
-                                } else {
-                                    showYtFallback(
-                                        'Video Ini Tidak Mengizinkan Pemutaran Embed (Error ' + code + ')',
-                                        'Pemilik channel mematikan izin embed untuk video ini. Silakan <b>cari judul lagu lain</b> atau buka di YouTube:'
-                                    );
-                                }
-                            }
-                        }
-                    });
-                } else {
-                    const container = $('ytApiPlayer');
-                    if (container) {
-                        const originParam = (window.location && /^https?:/.test(window.location.protocol) && window.location.origin !== 'null')
-                            ? '&origin=' + encodeURIComponent(window.location.origin)
-                            : '';
-                        container.innerHTML = `<iframe class="w-full h-full border-0" src="${YT_DIRECT_DOMAINS[ytDirectDomainMode].host}/embed/${videoId}?autoplay=1&rel=0&playsinline=1${originParam}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-                    }
-                }
-            }
-
-            function loadYouTubeApiScript() {
-                window.onYouTubeIframeAPIReady = function() {
-                    ytApiReady = true;
-                    createOrLoadYtPlayer(currentYtVideoId);
-                };
-                if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
-                    const tag = document.createElement('script');
-                    tag.src = 'https://www.youtube.com/iframe_api';
-                    tag.async = true;
-                    tag.onerror = function() {
-                        createOrLoadYtPlayer(currentYtVideoId);
-                    };
-                    document.head.appendChild(tag);
-                }
-                setTimeout(() => {
-                    if (!ytApiReady) createOrLoadYtPlayer(currentYtVideoId);
-                }, 1500);
-            }
-
-            function renderInAppSearchResults(query, items, isFallbackNotice) {
-                const box = $('ytSearchResultsBox');
-                const title = $('ytSearchResultsTitle');
-                const list = $('ytSearchResultsList');
-                const moreLink = $('ytSearchMoreLink');
-                if (!box || !list) return;
-
-                const searchUrl = 'https://m.youtube.com/results?search_query=' + encodeURIComponent(query);
-                if (moreLink) moreLink.href = searchUrl;
-                if (title) {
-                    title.textContent = isFallbackNotice
-                        ? 'Rekomendasi Lagu & Pintasan untuk "' + query + '":'
-                        : 'Hasil Pencarian "' + query + '" (Ketuk untuk memutar):';
-                }
-
-                list.innerHTML = items.map(item => `
-                    <button type="button" data-vid="${item.id}" class="yt-result-item w-full text-left flex items-center gap-2.5 p-1.5 rounded-lg bg-black/60 hover:bg-ktv-pink/20 border border-gray-800 hover:border-ktv-pink/50 transition">
-                        <img src="https://i.ytimg.com/vi/${item.id}/mqdefault.jpg" alt="" class="w-16 h-10 object-cover rounded shrink-0 bg-gray-900">
-                        <div class="min-w-0 flex-grow">
-                            <p class="text-xs font-semibold text-white truncate">${item.title}</p>
-                            <p class="text-[10px] text-gray-400 truncate">${item.author || 'YouTube Karaoke'}</p>
+                    <!-- 3. EQ MID (Kenop Oranye) -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-[6.5px] font-bold text-zinc-400">MID</span>
+                        <div id="wrapMid_${idx}" class="w-8 h-8 rounded-full transition-all">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                <g id="knobMid_${idx}" class="knob-pointer" style="transform: rotate(0deg);">
+                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#f97316" stroke-width="5"/>
+                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                </g>
+                            </svg>
                         </div>
-                        <span class="px-2 py-1 rounded bg-ktv-pink text-white text-[10px] font-bold shrink-0">▶ Putar</span>
-                    </button>
-                `).join('') + `
-                    <a href="${searchUrl}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between p-2 rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-xs text-red-200 font-semibold transition">
-                        <span>🔍 Buka Pencarian Lengkap "${query}" di YouTube</span>
-                        <span>↗</span>
-                    </a>
+                        <span id="clockMid_${idx}" class="text-[6.5px] mono text-zinc-400">12:00</span>
+                    </div>
+
+                    <!-- 4. EQ LOW (Kenop Oranye) -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-[6.5px] font-bold text-zinc-400">LOW</span>
+                        <div id="wrapLow_${idx}" class="w-8 h-8 rounded-full transition-all">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                <g id="knobLow_${idx}" class="knob-pointer" style="transform: rotate(0deg);">
+                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#f97316" stroke-width="5"/>
+                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <span id="clockLow_${idx}" class="text-[6.5px] mono text-zinc-400">12:00</span>
+                    </div>
+
+                    <!-- 5. AUX 1 (Kenop Kuning) -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-[6.5px] font-bold text-zinc-400">AUX 1</span>
+                        <div class="w-8 h-8">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                <g class="knob-pointer" style="transform: rotate(-135deg);">
+                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#eab308" stroke-width="5"/>
+                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 6. FX (Kenop Biru) -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-[6.5px] font-bold text-zinc-400">FX</span>
+                        <div class="w-8 h-8">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                <g id="knobFx_${idx}" class="knob-pointer" style="transform: rotate(${fxAngle}deg);">
+                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#38bdf8" stroke-width="5"/>
+                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <span id="clockFx_${idx}" class="text-[6px] mono ${ch.isMusic ? 'text-zinc-500' : 'text-sky-400'}">${fxClock}</span>
+                    </div>
+
+                    <!-- 7. LEVEL (Kenop Putih) + Label Nomor Channel -->
+                    <div class="flex flex-col items-center pt-0.5 border-t border-zinc-800 w-full">
+                        <div class="flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-zinc-700"></span>
+                            <span class="text-[6px] text-zinc-400">LEVEL</span>
+                        </div>
+                        <div class="w-8 h-8">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <circle cx="50" cy="50" r="40" fill="#111317" stroke="#3f3f46" stroke-width="4"/>
+                                <g id="knobLevel_${idx}" class="knob-pointer" style="transform: rotate(${levelAngle}deg);">
+                                    <circle cx="50" cy="50" r="28" fill="#18181b" stroke="#e4e4e7" stroke-width="5"/>
+                                    <line x1="50" y1="50" x2="50" y2="22" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="mt-0.5 px-1.5 py-0.2 bg-zinc-200 text-zinc-950 font-black text-[8px] rounded-xs">
+                            ${ch.num}
+                        </div>
+                        <span class="text-[6px] font-bold ${ch.isMusic ? 'text-cyan-400' : 'text-orange-400'} mt-0.5">${ch.role}</span>
+                    </div>
+                </div>
                 `;
+            }).join('');
+        }
 
-                box.classList.remove('hidden');
-                list.querySelectorAll('.yt-result-item').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const vid = btn.getAttribute('data-vid');
-                        if (vid) {
-                            createOrLoadYtPlayer(vid);
-                            showToast('Memutar: ' + btn.querySelector('p').textContent);
-                        }
-                    });
-                });
+        // Canvas Mini Spectrum
+        const canvas = document.getElementById('spectrumCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = (rect.width - 70) * window.devicePixelRatio;
+            canvas.height = 32 * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = () => {
+            renderChannelStrips();
+            resizeCanvas();
+            drawIdleSpectrum();
+            updateMasterFxOnly();
+        };
+
+        function showToast(msg) {
+            const banner = document.getElementById('toastBanner');
+            document.getElementById('toastMessage').innerText = msg;
+            banner.classList.remove('hidden');
+        }
+        function hideToast() {
+            document.getElementById('toastBanner').classList.add('hidden');
+        }
+
+        async function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
             }
-
-            async function searchYouTubeInApp(query) {
-                const searchLink = $('ytExternalSearchLink');
-                const searchUrl = 'https://m.youtube.com/results?search_query=' + encodeURIComponent(query);
-                if (searchLink) searchLink.href = searchUrl;
-
-                const box = $('ytSearchResultsBox');
-                const title = $('ytSearchResultsTitle');
-                const list = $('ytSearchResultsList');
-                if (box && list) {
-                    if (title) title.textContent = '⏳ Mencari "' + query + '" di YouTube...';
-                    list.innerHTML = '<div class="text-center py-4 text-xs text-gray-400 animate-pulse">Memuat daftar video karaoke...</div>';
-                    box.classList.remove('hidden');
-                }
-
-                const searchEndpoints = [
-                    {
-                        url: 'https://pipedapi.kavin.rocks/search?q=' + encodeURIComponent(query) + '&filter=videos',
-                        parse: (data) => (data && data.items ? data.items : [])
-                            .filter(x => x.url && x.url.includes('/watch?v='))
-                            .slice(0, 8)
-                            .map(x => ({
-                                id: x.url.split('v=')[1].slice(0, 11),
-                                title: x.title || 'Video YouTube',
-                                author: x.uploaderName || ''
-                            }))
-                    },
-                    {
-                        url: 'https://pipedapi.adminforge.de/search?q=' + encodeURIComponent(query) + '&filter=videos',
-                        parse: (data) => (data && data.items ? data.items : [])
-                            .filter(x => x.url && x.url.includes('/watch?v='))
-                            .slice(0, 8)
-                            .map(x => ({
-                                id: x.url.split('v=')[1].slice(0, 11),
-                                title: x.title || 'Video YouTube',
-                                author: x.uploaderName || ''
-                            }))
-                    },
-                    {
-                        url: 'https://api.piped.private.coffee/search?q=' + encodeURIComponent(query) + '&filter=videos',
-                        parse: (data) => (data && data.items ? data.items : [])
-                            .filter(x => x.url && x.url.includes('/watch?v='))
-                            .slice(0, 8)
-                            .map(x => ({
-                                id: x.url.split('v=')[1].slice(0, 11),
-                                title: x.title || 'Video YouTube',
-                                author: x.uploaderName || ''
-                            }))
-                    },
-                    {
-                        url: 'https://inv.nadeko.net/api/v1/search?q=' + encodeURIComponent(query) + '&type=video',
-                        parse: (data) => (Array.isArray(data) ? data : [])
-                            .filter(x => x.videoId)
-                            .slice(0, 8)
-                            .map(x => ({
-                                id: x.videoId,
-                                title: x.title || 'Video YouTube',
-                                author: x.author || ''
-                            }))
-                    }
-                ];
-
-                for (const ep of searchEndpoints) {
-                    try {
-                        const controller = new AbortController();
-                        const timer = setTimeout(() => controller.abort(), 4000);
-                        const res = await fetch(ep.url, { signal: controller.signal });
-                        clearTimeout(timer);
-                        if (!res.ok) continue;
-                        const json = await res.json();
-                        const items = ep.parse(json).filter(v => v.id && v.id.length === 11);
-                        if (items.length > 0) {
-                            renderInAppSearchResults(query, items, false);
-                            return;
-                        }
-                    } catch (e) {}
-                }
-
-                const fallbackCatalog = [
-                    { id: 'kJQP7kiw5Fk', title: 'Karaoke Pop & Latin Hits (No Vocal)', author: 'Karaoke Studio' },
-                    { id: '9bZkp7q19f0', title: 'Party Dance & Remix Karaoke Mix', author: 'DJ Live Mix' },
-                    { id: '5qap5aO4i9A', title: 'Sub-Bass & Sound System Check Audio', author: 'Audio Test Lab' }
-                ];
-                renderInAppSearchResults(query, fallbackCatalog, true);
-                showToast('Menampilkan daftar video & pintasan di bawah layar utama.');
+            if (audioCtx.state === 'suspended') {
+                await audioCtx.resume();
             }
-
-            function loadYouTubeQuery(rawInput) {
-                const query = (rawInput || '').trim();
-                if (!query) {
-                    showToast('Ketik judul lagu atau tempel link video YouTube terlebih dahulu.');
-                    return;
-                }
-
-                const videoId = extractYouTubeId(query);
-                if (videoId) {
-                    const box = $('ytSearchResultsBox');
-                    if (box) box.classList.add('hidden');
-                    createOrLoadYtPlayer(videoId);
-                    showToast('Memutar YouTube Langsung (' + videoId + ')');
-                } else {
-                    searchYouTubeInApp(query);
-                }
+            if (!analyser) {
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 1024;
+                analyser.smoothingTimeConstant = 0.85;
             }
+        }
 
-            function startRtaLoop() {
-                const canvas = $('rtaCanvas');
-                if (!canvas) return;
-                const ctx = canvas.getContext('2d');
-                let freqData = null;
-                let timeData = null;
-                const vuDataL = new Float32Array(256);
-                const vuDataR = new Float32Array(256);
+        // Format waktu menit:detik (contoh: 02:00)
+        function formatMinutesSeconds(ms) {
+            const totalSeconds = Math.ceil(ms / 1000);
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
 
-                function resizeCanvas() {
-                    const rect = canvas.getBoundingClientRect();
-                    if (rect.width > 0 && rect.height > 0) {
-                        const dpr = window.devicePixelRatio || 1;
-                        canvas.width = Math.floor(rect.width * dpr);
-                        canvas.height = Math.floor(rect.height * dpr);
-                    }
+        // Memulai Hitung Mundur Auto-Calibration 2 Menit (120 Detik)
+        function startAutoLockCountdown() {
+            clearInterval(calibTimerInterval);
+            calibStartTime = Date.now();
+            const calibBox = document.getElementById('calibrationBox');
+            const progressBar = document.getElementById('calibProgressBar');
+            const timerText = document.getElementById('calibTimerText');
+
+            calibBox.classList.remove('hidden');
+            progressBar.style.width = '0%';
+            timerText.innerText = formatMinutesSeconds(CALIBRATION_DURATION_MS);
+
+            calibTimerInterval = setInterval(() => {
+                const elapsed = Date.now() - calibStartTime;
+                const remainingMs = Math.max(0, CALIBRATION_DURATION_MS - elapsed);
+                const percent = Math.min(100, (elapsed / CALIBRATION_DURATION_MS) * 100);
+
+                progressBar.style.width = `${percent}%`;
+                timerText.innerText = formatMinutesSeconds(remainingMs);
+
+                if (elapsed >= CALIBRATION_DURATION_MS) {
+                    clearInterval(calibTimerInterval);
+                    lockAndSuggestFinal(); // Kunci setting secara otomatis setelah 2 menit!
                 }
-                resizeCanvas();
-                window.addEventListener('resize', resizeCanvas);
+            }, 250);
+        }
 
-                function updateVuMeters() {
-                    if (!analyserL || !analyserR) return;
-                    analyserL.getFloatTimeDomainData(vuDataL);
-                    analyserR.getFloatTimeDomainData(vuDataR);
-                    let peakL = 0;
-                    let peakR = 0;
-                    for (let i = 0; i < vuDataL.length; i++) {
-                        const aL = Math.abs(vuDataL[i]);
-                        const aR = Math.abs(vuDataR[i]);
-                        if (aL > peakL) peakL = aL;
-                        if (aR > peakR) peakR = aR;
-                    }
-                    const maxPeak = Math.max(peakL, peakR);
-                    const pctL = Math.min(100, Math.round(peakL * 105));
-                    const pctR = Math.min(100, Math.round(peakR * 105));
-                    if ($('vuBarL')) $('vuBarL').style.width = pctL + '%';
-                    if ($('vuBarR')) $('vuBarR').style.width = pctR + '%';
+        async function toggleMicAnalyzer() {
+            const btn = document.getElementById('btnPower');
+            const btnText = document.getElementById('btnPowerText');
 
-                    const db = maxPeak > 0.0001 ? (20 * Math.log10(maxPeak)).toFixed(1) : '-∞';
-                    if ($('peakDbReadout')) $('peakDbReadout').textContent = 'PEAK: ' + db + ' dBFS';
-                    const clipEl = $('clipIndicator');
-                    if (clipEl) {
-                        if (maxPeak >= 0.96) {
-                            clipEl.textContent = 'CLIP!';
-                            clipEl.className = 'px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold animate-pulse';
-                        } else {
-                            clipEl.textContent = 'SAFE';
-                            clipEl.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold';
-                        }
-                    }
-                }
-
-                function render() {
-                    requestAnimationFrame(render);
-                    updateVuMeters();
-                    const w = canvas.width;
-                    const h = canvas.height;
-                    if (!w || !h) return;
-
-                    ctx.fillStyle = '#07080c';
-                    ctx.fillRect(0, 0, w, h);
-
-                    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-                    ctx.lineWidth = 1;
-                    for (let g = 1; g < 4; g++) {
-                        const y = (h / 4) * g;
-                        ctx.beginPath();
-                        ctx.moveTo(0, y);
-                        ctx.lineTo(w, y);
-                        ctx.stroke();
-                    }
-
-                    if (!analyserNode) return;
-
-                    if (!freqData || freqData.length !== analyserNode.frequencyBinCount) {
-                        freqData = new Uint8Array(analyserNode.frequencyBinCount);
-                        timeData = new Uint8Array(analyserNode.frequencyBinCount);
-                    }
-
-                    if (rtaMode === 'wave') {
-                        analyserNode.getByteTimeDomainData(timeData);
-                        ctx.strokeStyle = '#00f2fe';
-                        ctx.lineWidth = 2;
-                        ctx.beginPath();
-                        const slice = w / timeData.length;
-                        for (let i = 0; i < timeData.length; i++) {
-                            const v = timeData[i] / 128.0;
-                            const y = (v * h) / 2;
-                            if (i === 0) ctx.moveTo(0, y);
-                            else ctx.lineTo(i * slice, y);
-                        }
-                        ctx.stroke();
-                        return;
-                    }
-
-                    analyserNode.getByteFrequencyData(freqData);
-                    const numBars = 31;
-                    const gap = 3;
-                    const barW = Math.max(2, (w - gap * (numBars + 1)) / numBars);
-
-                    for (let i = 0; i < numBars; i++) {
-                        const startBin = Math.floor(Math.pow(i / numBars, 1.8) * (freqData.length * 0.45));
-                        const endBin = Math.max(startBin + 1, Math.floor(Math.pow((i + 1) / numBars, 1.8) * (freqData.length * 0.45)));
-                        let sum = 0;
-                        for (let b = startBin; b < endBin && b < freqData.length; b++) {
-                            sum += freqData[b];
-                        }
-                        const avg = sum / Math.max(1, endBin - startBin);
-                        const norm = avg / 255;
-
-                        if (norm > peakHoldArray[i]) {
-                            peakHoldArray[i] = norm;
-                        } else {
-                            peakHoldArray[i] = Math.max(0, peakHoldArray[i] - 0.006);
-                        }
-
-                        const barH = norm * (h - 10);
-                        const x = gap + i * (barW + gap);
-                        const y = h - barH;
-
-                        const grad = ctx.createLinearGradient(0, h, 0, 0);
-                        grad.addColorStop(0, '#00f2fe');
-                        grad.addColorStop(0.65, '#38bdf8');
-                        grad.addColorStop(1, '#fe2c55');
-                        ctx.fillStyle = grad;
-                        ctx.fillRect(x, y, barW, barH);
-
-                        const peakY = h - peakHoldArray[i] * (h - 10) - 3;
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(x, Math.max(2, peakY), barW, 2);
-                    }
-                }
-                render();
-            }
-
-            async function toggleTabAudioCapture() {
-                const btn = $('captureTabAudioBtn');
-                const sourceLabel = $('activeSourceLabel');
-                if (isTabCaptureActive) {
-                    if (tabCaptureStream) {
-                        tabCaptureStream.getTracks().forEach(t => t.stop());
-                        tabCaptureStream = null;
-                    }
-                    if (tabCaptureSource) {
-                        try { tabCaptureSource.disconnect(); } catch (e) {}
-                        tabCaptureSource = null;
-                    }
-                    isTabCaptureActive = false;
-                    if (btn) btn.innerHTML = '<span>🔊 Tangkap Audio YT</span>';
-                    if (sourceLabel) sourceLabel.textContent = 'Siap (Muat MP3 HP atau Tangkap Audio YT)';
-                    showToast('Penangkapan audio tab YouTube dimatikan.');
-                    return;
-                }
-
-                const ctx = ensureAudioEngine();
-                if (!ctx) return;
-
+            if (!isAnalyzing) {
                 try {
-                    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-                        showToast('Fitur Tangkap Audio Tab hanya didukung di Chrome/Edge Desktop. Di HP gunakan Lagu HP atau Line-In.');
-                        return;
-                    }
-                    tabCaptureStream = await navigator.mediaDevices.getDisplayMedia({
-                        video: true,
+                    await initAudioContext();
+                    micStream = await navigator.mediaDevices.getUserMedia({
                         audio: {
                             echoCancellation: false,
                             noiseSuppression: false,
                             autoGainControl: false
                         }
                     });
-                    // Matikan track video agar ringan, ambil audio-nya saja
-                    tabCaptureStream.getVideoTracks().forEach(t => t.stop());
-                    const audioTracks = tabCaptureStream.getAudioTracks();
-                    if (!audioTracks.length) {
-                        showToast('Audio tab tidak tercentang! Ulangi dan aktifkan "Share tab audio".');
-                        return;
-                    }
-                    tabCaptureSource = ctx.createMediaStreamSource(new MediaStream(audioTracks));
-                    tabCaptureSource.connect(subsonicHpfFilter);
-                    isTabCaptureActive = true;
-                    if (btn) btn.innerHTML = '<span>⏹️ Stop Audio YT</span>';
-                    if (sourceLabel) sourceLabel.textContent = 'Audio YouTube Tab Aktif (EQ + RTA)';
-                    showToast('Audio YouTube berhasil masuk ke 10-Band EQ & 31-Band RTA!');
+                    micSource = audioCtx.createMediaStreamSource(micStream);
+                    micSource.connect(analyser);
+
+                    resetLockState();
+                    isAnalyzing = true;
+                    btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                    btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+                    btnText.innerText = 'BATALKAN ANALISA';
+                    updateStatusBadge(true);
+                    startAutoLockCountdown();
+                    startAnalysisLoop();
                 } catch (err) {
-                    showToast('Penangkapan audio tab dibatalkan.');
+                    showToast('Izin mikrofon diblokir/tidak tersedia. Gunakan tombol "SIMULASI AUTO-CALIBRATE (2 MENIT)" untuk mencoba.');
                 }
-            }
-
-            async function toggleLineIn() {
-                const btn = $('toggleLineInBtn');
-                const sourceLabel = $('activeSourceLabel');
-                if (isLineInActive) {
-                    if (lineInStream) {
-                        lineInStream.getTracks().forEach(t => t.stop());
-                        lineInStream = null;
-                    }
-                    if (lineInSource) {
-                        try { lineInSource.disconnect(); } catch (e) {}
-                        lineInSource = null;
-                    }
-                    isLineInActive = false;
-                    if (btn) btn.innerHTML = '<span>🔌 Line-In / Mic RTA</span>';
-                    if (sourceLabel) sourceLabel.textContent = 'Siap (Muat MP3 HP atau Tangkap Audio YT)';
-                    showToast('Input Line-In / Mic dimatikan.');
-                    return;
-                }
-
-                const ctx = ensureAudioEngine();
-                if (!ctx) return;
-
-                try {
-                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                        showToast('Perangkat audio input tidak tersedia di browser ini.');
-                        return;
-                    }
-                    lineInStream = await navigator.mediaDevices.getUserMedia({
-                        audio: {
-                            echoCancellation: false,
-                            noiseSuppression: false,
-                            autoGainControl: false
-                        }
-                    });
-                    lineInSource = ctx.createMediaStreamSource(lineInStream);
-                    lineInSource.connect(subsonicHpfFilter);
-                    isLineInActive = true;
-                    if (btn) btn.innerHTML = '<span>⏹️ Matikan Line-In</span>';
-                    if (sourceLabel) sourceLabel.textContent = 'Line-In / Mic Soundcard Aktif (EQ + RTA)';
-                    showToast('Line-In / Mic terhubung ke 10-Band EQ & RTA!');
-                } catch (err) {
-                    showToast('Izin input audio ditolak atau perangkat tidak terdeteksi.');
-                }
-            }
-
-            function initApp() {
-                buildEqFaders();
-                try {
-                    const savedCustom = localStorage.getItem('ktv_custom_music_preset');
-                    if (savedCustom) {
-                        const parsed = JSON.parse(savedCustom);
-                        if (parsed && Array.isArray(parsed.bands)) {
-                            MUSIC_PRESETS.custom_saved = parsed;
-                            const opt = document.createElement('option');
-                            opt.value = 'custom_saved';
-                            opt.textContent = '⭐ Preset Kustom Saya';
-                            $('musicPresetSelect').appendChild(opt);
-                        }
-                    }
-                } catch (e) {}
-
-                applyMusicPreset('dj_horeg');
-
-                if ($('captureTabAudioBtn')) {
-                    $('captureTabAudioBtn').addEventListener('click', toggleTabAudioCapture);
-                }
-                $('toggleLineInBtn').addEventListener('click', toggleLineIn);
-
-                $('musicPresetSelect').addEventListener('change', (e) => {
-                    applyMusicPreset(e.target.value);
-                });
-
-                $('saveCustomPresetBtn').addEventListener('click', () => {
-                    const currentBands = EQ_BANDS.map((_, idx) => parseFloat($('eqBand_' + idx).value) || 0);
-                    const customObj = {
-                        bands: currentBands,
-                        subBass: parseFloat($('subBassSlider').value) || 0,
-                        widener: parseFloat($('widenerSlider').value) || 0,
-                        mixer: MUSIC_PRESETS[$('musicPresetSelect').value]?.mixer || MUSIC_PRESETS.flat.mixer
-                    };
-                    MUSIC_PRESETS.custom_saved = customObj;
-                    try { localStorage.setItem('ktv_custom_music_preset', JSON.stringify(customObj)); } catch (e) {}
-                    const sel = $('musicPresetSelect');
-                    if (sel && !sel.querySelector('option[value="custom_saved"]')) {
-                        const opt = document.createElement('option');
-                        opt.value = 'custom_saved';
-                        opt.textContent = '⭐ Preset Kustom Saya';
-                        sel.appendChild(opt);
-                    }
-                    if (sel) sel.value = 'custom_saved';
-                    showToast('Preset Kustom & Setting Mixer berhasil disimpan!');
-                });
-
-                $('hpfToggle').addEventListener('change', (e) => {
-                    if (subsonicHpfFilter) {
-                        subsonicHpfFilter.frequency.value = e.target.checked ? 30 : 5;
-                    }
-                    showToast(e.target.checked ? '30Hz Subsonic Filter Aktif (Anti-Sember)' : '30Hz Subsonic Filter Dimatikan');
-                });
-
-                $('flatEqBtn').addEventListener('click', () => {
-                    $('musicPresetSelect').value = 'flat';
-                    applyMusicPreset('flat');
-                });
-
-                $('subBassSlider').addEventListener('input', (e) => {
-                    const val = parseFloat(e.target.value) || 0;
-                    $('subBassVal').textContent = '+' + val + ' dB';
-                    if (subBassFilter) subBassFilter.gain.value = val;
-                });
-
-                $('musicSpeedSlider').addEventListener('input', (e) => {
-                    const step = parseInt(e.target.value, 10) || 0;
-                    const rate = Math.pow(2, step / 12);
-                    $('musicSpeedVal').textContent = (step > 0 ? '+' + step : step) + (step === 0 ? ' (Normal)' : ' st');
-                    const player = $('localAudioPlayer');
-                    if (player) {
-                        player.preservesPitch = false;
-                        player.playbackRate = rate;
-                    }
-                });
-
-                $('widenerSlider').addEventListener('input', (e) => {
-                    const val = parseFloat(e.target.value) || 0;
-                    $('widenerVal').textContent = Math.round(val * 100) + '%';
-                    if (widenerGain) widenerGain.gain.value = val;
-                });
-
-                $('masterOutSlider').addEventListener('input', (e) => {
-                    const val = parseFloat(e.target.value) || 0;
-                    $('masterOutVal').textContent = Math.round(val * 100) + '%';
-                    if (masterGainNode) masterGainNode.gain.value = val;
-                });
-
-                $('resetEnhancerBtn').addEventListener('click', () => {
-                    $('subBassSlider').value = 6;
-                    $('subBassSlider').dispatchEvent(new Event('input'));
-                    $('musicSpeedSlider').value = 0;
-                    $('musicSpeedSlider').dispatchEvent(new Event('input'));
-                    $('widenerSlider').value = 0.35;
-                    $('widenerSlider').dispatchEvent(new Event('input'));
-                    $('masterOutSlider').value = 1;
-                    $('masterOutSlider').dispatchEvent(new Event('input'));
-                    showToast('Pengaturan Enhancer direset.');
-                });
-
-                $('rtaModeBars').addEventListener('click', () => {
-                    rtaMode = 'bars';
-                    $('rtaModeBars').className = 'px-2.5 py-1 rounded-lg bg-ktv-cyan/20 border border-ktv-cyan/50 text-[11px] font-semibold text-ktv-cyan';
-                    $('rtaModeWave').className = 'px-2.5 py-1 rounded-lg bg-gray-800 border border-gray-700 text-[11px] font-semibold text-gray-400';
-                });
-
-                $('rtaModeWave').addEventListener('click', () => {
-                    rtaMode = 'wave';
-                    $('rtaModeWave').className = 'px-2.5 py-1 rounded-lg bg-ktv-cyan/20 border border-ktv-cyan/50 text-[11px] font-semibold text-ktv-cyan';
-                    $('rtaModeBars').className = 'px-2.5 py-1 rounded-lg bg-gray-800 border border-gray-700 text-[11px] font-semibold text-gray-400';
-                });
-
-                $('limiterToggle').addEventListener('change', (e) => {
-                    if (limiterNode) {
-                        limiterNode.threshold.value = e.target.checked ? -2.0 : 0.0;
-                        limiterNode.ratio.value = e.target.checked ? 16.0 : 1.0;
-                    }
-                    showToast(e.target.checked ? 'Anti-Clip Limiter Aktif' : 'Anti-Clip Limiter Dimatikan');
-                });
-
-                let localPlaylist = [];
-                let localTrackIndex = 0;
-
-                function playLocalTrackAt(index) {
-                    if (!localPlaylist.length) return;
-                    localTrackIndex = (index + localPlaylist.length) % localPlaylist.length;
-                    const file = localPlaylist[localTrackIndex];
-                    const ctx = ensureAudioEngine();
-                    const player = $('localAudioPlayer');
-                    const box = $('localAudioBox');
-                    const trackName = $('localTrackName');
-                    const sourceLabel = $('activeSourceLabel');
-
-                    if (player && ctx) {
-                        if (!mediaElementSource) {
-                            mediaElementSource = ctx.createMediaElementSource(player);
-                            mediaElementSource.connect(subsonicHpfFilter);
-                        }
-                        player.src = URL.createObjectURL(file);
-                        const prefix = localPlaylist.length > 1 ? `[${localTrackIndex + 1}/${localPlaylist.length}] ` : '';
-                        if (trackName) trackName.textContent = prefix + file.name;
-                        if (box) box.classList.remove('hidden');
-                        if (sourceLabel) sourceLabel.textContent = 'Lagu HP: ' + file.name;
-                        player.play().catch(() => {});
-                        showToast('Memutar ' + prefix + file.name + ' (Full 10-Band EQ & RTA)');
-                    }
-                }
-
-                $('localMusicInput').addEventListener('change', (e) => {
-                    const files = e.target.files ? Array.from(e.target.files) : [];
-                    if (!files.length) return;
-                    localPlaylist = files;
-                    playLocalTrackAt(0);
-                });
-
-                $('prevTrackBtn').addEventListener('click', () => playLocalTrackAt(localTrackIndex - 1));
-                $('nextTrackBtn').addEventListener('click', () => playLocalTrackAt(localTrackIndex + 1));
-                $('localAudioPlayer').addEventListener('ended', () => {
-                    if (localPlaylist.length > 1) playLocalTrackAt(localTrackIndex + 1);
-                });
-
-                loadYouTubeApiScript();
-
-                $('ytSwitchMirrorBtn').addEventListener('click', () => {
-                    ytDirectDomainMode = (ytDirectDomainMode + 1) % YT_DIRECT_DOMAINS.length;
-                    $('ytSwitchMirrorBtn').textContent = '▶️ ' + YT_DIRECT_DOMAINS[ytDirectDomainMode].name;
-                    if (ytApiPlayer && typeof ytApiPlayer.destroy === 'function') {
-                        try { ytApiPlayer.destroy(); } catch (e) {}
-                        ytApiPlayer = null;
-                    }
-                    createOrLoadYtPlayer(currentYtVideoId);
-                    showToast('Mode pemutar: ' + YT_DIRECT_DOMAINS[ytDirectDomainMode].name);
-                });
-
-                $('ytLoadBtn').addEventListener('click', () => loadYouTubeQuery($('ytSearchInput').value));
-                $('ytSearchInput').addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') loadYouTubeQuery($('ytSearchInput').value);
-                });
-                if ($('ytCloseSearchBtn')) {
-                    $('ytCloseSearchBtn').addEventListener('click', () => {
-                        const box = $('ytSearchResultsBox');
-                        if (box) box.classList.add('hidden');
-                    });
-                }
-
-                function openCurrentYtExternal() {
-                    const raw = $('ytSearchInput').value.trim();
-                    const parsedId = extractYouTubeId(raw) || currentYtVideoId;
-                    const watchUrl = 'https://m.youtube.com/watch?v=' + parsedId;
-                    window.open(watchUrl, 'ytMiniPlayer', 'width=420,height=320,menubar=no,toolbar=no,location=no');
-                    showToast('Membuka video YouTube di jendela baru.');
-                }
-
-                $('ytPopoutBtn').addEventListener('click', openCurrentYtExternal);
-                if ($('ytOverlayMiniBtn')) $('ytOverlayMiniBtn').addEventListener('click', openCurrentYtExternal);
-                if ($('ytOverlayCloseBtn')) {
-                    $('ytOverlayCloseBtn').addEventListener('click', hideYtFallback);
-                }
-
-                document.querySelectorAll('.yt-quick-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const vid = btn.getAttribute('data-yt-vid');
-                        if (vid) {
-                            createOrLoadYtPlayer(vid);
-                            showToast('Memutar ' + btn.textContent.trim());
-                        }
-                    });
-                });
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initApp);
             } else {
-                initApp();
+                stopAllInputs();
             }
-        })();
+        }
+
+        async function toggleDemoSimulation() {
+            const btn = document.getElementById('btnDemoSynth');
+            const btnText = document.getElementById('btnDemoText');
+
+            if (!isSimulating) {
+                await initAudioContext();
+                resetLockState();
+                isSimulating = true;
+                btn.classList.remove('bg-slate-800', 'text-amber-300');
+                btn.classList.add('bg-amber-600', 'text-white');
+                btnText.innerText = 'BATALKAN SIMULASI';
+                updateStatusBadge(true);
+                startAutoLockCountdown();
+                startAnalysisLoop();
+
+                let beat = 0;
+                simInterval = setInterval(() => {
+                    if (!isSimulating || !audioCtx) return;
+                    const now = audioCtx.currentTime;
+
+                    // Simulasi ketukan kendang/bass yang agak tipis
+                    const bassOsc = audioCtx.createOscillator();
+                    const bassGain = audioCtx.createGain();
+                    bassOsc.type = 'sine';
+                    bassOsc.frequency.setValueAtTime(75, now);
+                    bassGain.gain.setValueAtTime(0.11, now);
+                    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    bassOsc.connect(bassGain);
+                    bassGain.connect(analyser);
+                    bassOsc.start(now);
+                    bassOsc.stop(now + 0.2);
+
+                    // Simulasi vokal karaoke yang sedikit dominan di area mid-high
+                    const midOsc = audioCtx.createOscillator();
+                    const midGain = audioCtx.createGain();
+                    midOsc.type = 'sawtooth';
+                    midOsc.frequency.setValueAtTime(beat % 2 === 0 ? 880 : 1320, now);
+                    midGain.gain.setValueAtTime(0.38, now);
+                    midGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    midOsc.connect(midGain);
+                    midGain.connect(analyser);
+                    midOsc.start(now);
+                    midOsc.stop(now + 0.18);
+
+                    beat++;
+                }, 280);
+            } else {
+                stopAllInputs();
+            }
+        }
+
+        function stopAllInputs() {
+            if (micStream) {
+                micStream.getTracks().forEach(t => t.stop());
+                micStream = null;
+            }
+            if (micSource) {
+                micSource.disconnect();
+                micSource = null;
+            }
+            isAnalyzing = false;
+            isSimulating = false;
+            clearInterval(simInterval);
+            clearInterval(calibTimerInterval);
+            document.getElementById('calibrationBox').classList.add('hidden');
+
+            const btnPower = document.getElementById('btnPower');
+            btnPower.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+            btnPower.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            document.getElementById('btnPowerText').innerText = '1. MULAI ANALISA AUTO-MASTERING';
+
+            const btnDemo = document.getElementById('btnDemoSynth');
+            btnDemo.classList.remove('bg-amber-600', 'text-white');
+            btnDemo.classList.add('bg-slate-800', 'text-amber-300');
+            document.getElementById('btnDemoText').innerText = 'SIMULASI AUTO-CALIBRATE (2 MENIT)';
+
+            if (!isLocked) {
+                updateStatusBadge(false);
+            }
+        }
+
+        function resetLockState() {
+            isLocked = false;
+            sampleHistory = { low: [], mid: [], high: [], vu: [] };
+            lastSnapshot = null;
+            const diagCard = document.getElementById('diagnosticCard');
+            diagCard.classList.remove('border-amber-500', 'bg-amber-950/20');
+            diagCard.classList.add('border-slate-800', 'bg-slate-900/95');
+            document.getElementById('diagnosticTitle').innerText = '📋 PANDUAN AUTO-MASTERING GG AUDIO MIXER STREAM 6:';
+            document.getElementById('diagnosticTitle').className = 'text-xs font-bold text-slate-200';
+        }
+
+        // Penguncian Otomatis Berdasarkan Standar Mixing & Mastering Profesional
+        function lockAndSuggestFinal() {
+            isLocked = true;
+            stopAllInputs();
+
+            let avgLow = 115, avgMid = 132, avgHigh = 118, avgVu = 55;
+            if (sampleHistory.low.length > 0) {
+                const sum = arr => arr.reduce((a, b) => a + b, 0);
+                avgLow = sum(sampleHistory.low) / sampleHistory.low.length;
+                avgMid = sum(sampleHistory.mid) / sampleHistory.mid.length;
+                avgHigh = sum(sampleHistory.high) / sampleHistory.high.length;
+                avgVu = sum(sampleHistory.vu) / sampleHistory.vu.length;
+            } else if (lastSnapshot) {
+                ({ lowAvg: avgLow, midAvg: avgMid, highAvg: avgHigh, vuPercent: avgVu } = lastSnapshot);
+            }
+
+            evaluateAnalogMixer(avgLow, avgMid, avgHigh, avgVu, true);
+
+            const badge = document.getElementById('statusBadge');
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-600 flex items-center gap-1.5';
+            dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            text.innerText = 'AUTO-LOCK PRO MASTERING';
+
+            showToast('Kalibrasi selesai! Setting mixing & mastering profesional sudah dikunci otomatis pada gambar mixer.');
+        }
+
+        function updateStatusBadge(active) {
+            const badge = document.getElementById('statusBadge');
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+
+            if (active) {
+                badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-950 text-amber-400 border border-amber-700 flex items-center gap-1.5';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+                text.innerText = 'KALIBRASI 2 MENIT';
+            } else {
+                badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1.5';
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                text.innerText = 'STANDBY';
+            }
+        }
+
+        function setGenre(genre) {
+            currentGenre = genre;
+            document.querySelectorAll('.genre-btn').forEach(btn => {
+                btn.className = 'genre-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+            });
+            const activeBtn = document.getElementById(`genre-${genre}`);
+            activeBtn.className = 'genre-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-orange-600 text-white border border-orange-400';
+
+            updateMasterFxOnly();
+        }
+
+        function updateMasterFxOnly() {
+            const profile = genreProfiles[currentGenre];
+            document.getElementById('ledDspNumber').innerText = profile.dspCode;
+            document.getElementById('dspActiveTag').innerText = profile.dspLabel;
+            document.getElementById('knobRepeat').style.transform = `rotate(${profile.idealFxAngle}deg)`;
+            document.getElementById('knobMfx').style.transform = `rotate(${profile.idealFxAngle}deg)`;
+            document.getElementById('clockRepeat').innerText = profile.idealFxClock;
+            document.getElementById('clockMfx').innerText = profile.idealFxClock;
+
+            for (let i = 0; i < 4; i++) {
+                const fxEl = document.getElementById(`knobFx_${i}`);
+                const clockEl = document.getElementById(`clockFx_${i}`);
+                if (fxEl) fxEl.style.transform = `rotate(${profile.idealFxAngle}deg)`;
+                if (clockEl) clockEl.innerText = profile.idealFxClock;
+            }
+            updateGraphicEqUI(profile.baseGeq);
+        }
+
+        function updateGraphicEqUI(bandsDb) {
+            for (let i = 0; i < 7; i++) {
+                const db = Math.max(-12, Math.min(12, Math.round(bandsDb[i])));
+                const valEl = document.getElementById(`geqVal${i}`);
+                const thumbEl = document.getElementById(`geqThumb${i}`);
+
+                valEl.innerText = db > 0 ? `+${db}` : `${db}`;
+                valEl.className = db > 0
+                    ? 'text-[8px] mono text-amber-400 font-bold mb-0.5'
+                    : (db < 0 ? 'text-[8px] mono text-cyan-400 font-bold mb-0.5' : 'text-[8px] mono text-zinc-400 font-bold mb-0.5');
+
+                const percent = 50 + (db / 12) * 38;
+                thumbEl.style.bottom = `${percent}%`;
+            }
+        }
+
+        function updateLedMeter(vuPercent) {
+            const activeCount = Math.round((vuPercent / 100) * 5);
+            ['ledColL', 'ledColR'].forEach(colId => {
+                const dots = document.getElementById(colId).children;
+                for (let i = 0; i < 5; i++) {
+                    const levelFromBottom = 4 - i;
+                    if (levelFromBottom < activeCount) {
+                        if (i === 0) dots[i].className = 'w-1.5 h-1.5 rounded-full bg-red-500 shadow shadow-red-500';
+                        else if (i === 1) dots[i].className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                        else dots[i].className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                    } else {
+                        dots[i].className = 'w-1.5 h-1.5 rounded-full bg-zinc-800';
+                    }
+                }
+            });
+        }
+
+        function startAnalysisLoop() {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            let frameCount = 0;
+
+            function loop() {
+                if (!isAnalyzing && !isSimulating) {
+                    drawIdleSpectrum();
+                    return;
+                }
+
+                analyser.getByteFrequencyData(dataArray);
+
+                let lowSum = 0, midSum = 0, highSum = 0;
+                for (let i = 1; i <= 6; i++) lowSum += dataArray[i];
+                for (let i = 7; i <= 65; i++) midSum += dataArray[i];
+                for (let i = 66; i <= 220; i++) highSum += dataArray[i];
+
+                const lowAvg = lowSum / 6;
+                const midAvg = midSum / 59;
+                const highAvg = highSum / 155;
+                const totalEnergy = (lowAvg + midAvg + highAvg) / 3;
+
+                const vuPercent = Math.min(100, Math.round((totalEnergy / 190) * 100));
+                updateLedMeter(vuPercent);
+
+                if (totalEnergy > 10 && !isLocked) {
+                    sampleHistory.low.push(lowAvg);
+                    sampleHistory.mid.push(midAvg);
+                    sampleHistory.high.push(highAvg);
+                    sampleHistory.vu.push(vuPercent);
+                    lastSnapshot = { lowAvg, midAvg, highAvg, vuPercent };
+                }
+
+                const sigLabel = document.getElementById('signalStatusLabel');
+                if (vuPercent > 88) {
+                    sigLabel.innerText = '⚠️ CLIP / OVERLOAD!';
+                    sigLabel.className = 'mono text-[11px] text-rose-400 font-bold animate-pulse';
+                } else if (vuPercent < 15) {
+                    sigLabel.innerText = 'SINYAL PELAN';
+                    sigLabel.className = 'mono text-[11px] text-amber-400';
+                } else {
+                    sigLabel.innerText = 'SINYAL AMAN';
+                    sigLabel.className = 'mono text-[11px] text-emerald-400';
+                }
+
+                frameCount++;
+                if (frameCount % 20 === 0 && totalEnergy > 10 && !isLocked) {
+                    evaluateAnalogMixer(lowAvg, midAvg, highAvg, vuPercent, false);
+                }
+
+                drawSpectrum(dataArray, bufferLength);
+                animationFrameId = requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        function calculateKnobRecommendation(diff) {
+            if (diff > 35) {
+                return { angle: 75, clock: '02:30', severity: 'high_deficit', changed: true };
+            } else if (diff > 15) {
+                return { angle: 45, clock: '01:30', severity: 'deficit', changed: true };
+            } else if (diff < -35) {
+                return { angle: -75, clock: '09:30', severity: 'high_excess', changed: true };
+            } else if (diff < -15) {
+                return { angle: -45, clock: '10:30', severity: 'excess', changed: true };
+            } else {
+                return { angle: 0, clock: '12:00', severity: 'ok', changed: false };
+            }
+        }
+
+        function evaluateAnalogMixer(lowAvg, midAvg, highAvg, vuPercent, isFinalLock = false) {
+            const target = genreProfiles[currentGenre];
+
+            const lowDiff = target.lowTarget - lowAvg;
+            const midDiff = target.midTarget - midAvg;
+            const highDiff = target.highTarget - highAvg;
+
+            const recLow = calculateKnobRecommendation(lowDiff);
+            const recMid = calculateKnobRecommendation(midDiff);
+            const recHigh = calculateKnobRecommendation(highDiff);
+
+            // Terapkan kurva Pro Mixing ke Channel 1 & 2 (Mikrofon Vokal)
+            [0, 1].forEach(chIdx => {
+                // MID Vokal
+                document.getElementById(`knobMid_${chIdx}`).style.transform = `rotate(${recMid.angle}deg)`;
+                document.getElementById(`clockMid_${chIdx}`).innerText = recMid.clock;
+                document.getElementById(`clockMid_${chIdx}`).className = recMid.changed ? 'text-[6.5px] mono text-amber-400 font-bold' : 'text-[6.5px] mono text-zinc-400';
+                document.getElementById(`wrapMid_${chIdx}`).className = recMid.changed ? 'w-8 h-8 rounded-full knob-highlight' : 'w-8 h-8 rounded-full';
+
+                // HI Vokal
+                document.getElementById(`knobHi_${chIdx}`).style.transform = `rotate(${recHigh.angle}deg)`;
+                document.getElementById(`clockHi_${chIdx}`).innerText = recHigh.clock;
+                document.getElementById(`clockHi_${chIdx}`).className = recHigh.changed ? 'text-[6.5px] mono text-amber-400 font-bold' : 'text-[6.5px] mono text-zinc-400';
+                document.getElementById(`wrapHi_${chIdx}`).className = recHigh.changed ? 'w-8 h-8 rounded-full knob-highlight' : 'w-8 h-8 rounded-full';
+
+                // Low-Cut Vokal standar profesional (jam 10:30 agar tidak bocor suara napas/angin)
+                document.getElementById(`knobLow_${chIdx}`).style.transform = `rotate(-30deg)`;
+                document.getElementById(`clockLow_${chIdx}`).innerText = '11:00';
+            });
+
+            // Channel 5/6 (Index 4) = Musik YouTube (LOW Bass & MID Carving)
+            document.getElementById('knobLow_4').style.transform = `rotate(${recLow.angle}deg)`;
+            document.getElementById('clockLow_4').innerText = recLow.clock;
+            document.getElementById('clockLow_4').className = recLow.changed ? 'text-[6.5px] mono text-amber-400 font-bold' : 'text-[6.5px] mono text-zinc-400';
+            document.getElementById('wrapLow_4').className = recLow.changed ? 'w-8 h-8 rounded-full knob-highlight' : 'w-8 h-8 rounded-full';
+
+            // Sedikit mid-carving pada musik YouTube (jam 11:00) agar ruang vokal terbuka luas
+            document.getElementById('knobMid_4').style.transform = `rotate(-25deg)`;
+            document.getElementById('clockMid_4').innerText = '11:00';
+
+            // Update 7-Band Graphic EQ untuk Mastering Bus
+            const lowShift = Math.round(lowDiff / 14);
+            const midShift = Math.round(midDiff / 14);
+            const highShift = Math.round(highDiff / 14);
+            const dynamicGeq = [
+                target.baseGeq[0] + lowShift,
+                target.baseGeq[1] + Math.round(lowShift * 0.7),
+                target.baseGeq[2] + Math.round(midShift * 0.5),
+                target.baseGeq[3] + midShift,
+                target.baseGeq[4] + Math.round((midShift + highShift) * 0.5),
+                target.baseGeq[5] + highShift,
+                target.baseGeq[6] + Math.round(highShift * 0.8)
+            ];
+            updateGraphicEqUI(dynamicGeq);
+
+            // Skor Mixing
+            const penalty = (Math.abs(lowDiff) + Math.abs(midDiff) + Math.abs(highDiff)) / 4.5;
+            const score = Math.max(40, Math.min(99, Math.round(100 - penalty)));
+            document.getElementById('mixScoreBadge').innerText = isFinalLock ? `PRO MASTER: 98/100` : `SKOR: ${score}/100`;
+
+            // Kartu Diagnosa Teks
+            const diagCard = document.getElementById('diagnosticCard');
+            const diagTitle = document.getElementById('diagnosticTitle');
+            const diagList = document.getElementById('diagnosticList');
+            let items = [];
+
+            if (isFinalLock) {
+                diagCard.classList.remove('border-slate-800', 'bg-slate-900/95');
+                diagCard.classList.add('border-amber-500', 'bg-amber-950/20');
+                diagTitle.innerText = '🔒 SETTING PRO MIXING & MASTERING TERKUNCI OTOMATIS:';
+                diagTitle.className = 'text-xs font-extrabold text-amber-400';
+            }
+
+            if (recLow.severity === 'high_deficit' || recLow.severity === 'deficit') {
+                items.push(`<li class="flex items-start gap-2 text-amber-300"><span>🔸</span><span><b>Sub-Bass & Kendang (CH 5/6 YouTube):</b> Putar kenop oranye <b>LOW</b> di Channel 5/6 ke <b>JAM ${recLow.clock}</b>, dan dorong slider <b>63Hz & 160Hz</b> pada 7-Band Graphic EQ untuk hentakan bass bulat.</span></li>`);
+            } else if (recLow.severity === 'high_excess' || recLow.severity === 'excess') {
+                items.push(`<li class="flex items-start gap-2 text-rose-300"><span>🔻</span><span><b>Kontrol Bass (CH 5/6 YouTube):</b> Turunkan kenop <b>LOW</b> ke <b>JAM ${recLow.clock}</b> agar low-end tetap ketat dan tidak mendengung.</span></li>`);
+            } else if (isFinalLock) {
+                items.push(`<li class="flex items-start gap-2 text-emerald-300"><span>✔️</span><span><b>Low-End & Bass (CH 5/6):</b> Pertahankan kenop <b>LOW</b> di <b>JAM 12:00 (U)</b> dengan penguatan halus pada slider <b>63Hz</b>.</span></li>`);
+            }
+
+            if (recMid.severity === 'high_deficit' || recMid.severity === 'deficit') {
+                items.push(`<li class="flex items-start gap-2 text-amber-300"><span>🔸</span><span><b>Vocal Presence (CH 1 & 2 Mic):</b> Putar kenop oranye <b>MID</b> ke <b>JAM ${recMid.clock}</b>, potong sedikit <b>MID</b> musik YouTube (CH 5/6) ke <b>JAM 11:00</b>, dan naikkan slider <b>2.5K</b> agar suara penyanyi muncul di depan.</span></li>`);
+            } else if (recMid.severity === 'high_excess' || recMid.severity === 'excess') {
+                items.push(`<li class="flex items-start gap-2 text-rose-300"><span>🔻</span><span><b>Pembersihan Frekuensi Sengau (CH 1 & 2 Mic):</b> Turunkan kenop <b>MID</b> ke <b>JAM ${recMid.clock}</b> serta turunkan slider <b>400Hz & 1K</b> pada 7-Band EQ agar vokal bersih dan hangat.</span></li>`);
+            } else if (isFinalLock) {
+                items.push(`<li class="flex items-start gap-2 text-emerald-300"><span>✔️</span><span><b>Keseimbangan Vokal (CH 1 & 2):</b> Posisikan kenop <b>MID</b> di <b>JAM 12:00 (U)</b> dan <b>LOW</b> di <b>JAM 11:00</b> (Low-Cut) untuk menghindari suara napas.</span></li>`);
+            }
+
+            if (recHigh.severity === 'high_deficit' || recHigh.severity === 'deficit') {
+                items.push(`<li class="flex items-start gap-2 text-amber-300"><span>🔸</span><span><b>Air & Kejernihan Mastering (CH 1 & 2 Mic):</b> Putar kenop oranye <b>HI</b> ke <b>JAM ${recHigh.clock}</b> dan naikkan slider <b>6.3K & 16K</b> agar detail suara berkilau.</span></li>`);
+            } else if (recHigh.severity === 'high_excess' || recHigh.severity === 'excess') {
+                items.push(`<li class="flex items-start gap-2 text-rose-300"><span>🔻</span><span><b>De-Essing / Anti-Feedback (CH 1 & 2):</b> Turunkan kenop <b>HI</b> ke <b>JAM ${recHigh.clock}</b> agar huruf desis ("S/T") halus di telinga.</span></li>`);
+            } else if (isFinalLock) {
+                items.push(`<li class="flex items-start gap-2 text-emerald-300"><span>✔️</span><span><b>Clarity & Treble (CH 1 & 2):</b> Posisikan kenop <b>HI</b> di <b>JAM 12:00 (U)</b> dengan sentuhan kilau pada slider <b>6.3K</b>.</span></li>`);
+            }
+
+            items.push(`<li class="flex items-start gap-2 text-sky-300"><span>🎛️</span><span><b>Master Efek 99 DSP & Gain Staging (${target.name}):</b> Pilih nomor <b>${target.idealFxNote}</b> di layar LED kuning. Atur kenop biru <b>FX</b> (CH 1-2), <b>REPEAT</b>, dan <b>M.FX</b> ke <b>JAM ${target.idealFxClock}</b> (pastikan <b>FX</b> CH 5/6 mentok kiri / <b>∞</b>), serta jaga fader <b>L MAIN R</b> di angka <b>0 dB</b>.</span></li>`);
+
+            diagList.innerHTML = items.join('');
+        }
+
+        function drawSpectrum(dataArray, bufferLength) {
+            const width = canvas.width / window.devicePixelRatio;
+            const height = canvas.height / window.devicePixelRatio;
+            ctx.clearRect(0, 0, width, height);
+
+            const bars = 32;
+            const barWidth = (width / bars) - 1.5;
+            for (let i = 0; i < bars; i++) {
+                const binIndex = Math.floor(Math.pow(i / bars, 1.5) * (bufferLength * 0.45));
+                const value = dataArray[binIndex] || 0;
+                const barHeight = (value / 255) * height;
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(i * (barWidth + 1.5), height - barHeight, barWidth, barHeight);
+            }
+        }
+
+        function drawIdleSpectrum() {
+            const width = canvas.width / window.devicePixelRatio;
+            const height = canvas.height / window.devicePixelRatio;
+            ctx.clearRect(0, 0, width, height);
+            ctx.strokeStyle = 'rgba(249, 115, 22, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(width, height / 2);
+            ctx.stroke();
+        }
     </script>
 </body>
 </html>
